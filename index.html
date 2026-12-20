@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>ЦЕК 1.1 / 3.1</title>
+  <title>Графік відключень</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -57,6 +57,43 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .city-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .city-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .city-tab span.sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .city-tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
     .topbar {
@@ -137,6 +174,10 @@
       align-items: start;
     }
 
+    .grid.single {
+      grid-template-columns: 1fr;
+    }
+
     .col {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -148,16 +189,37 @@
       transition: border-color 0.35s ease;
     }
 
+    .grid.single .col { padding: 12px 11px; gap: 8px; }
+    .col.hidden { display: none; }
     .col.flash { border-color: var(--on-accent); }
 
     .col-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
     .q-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+
+    .q-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 26px 4px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
 
     .badge {
       font-size: 11px;
@@ -192,6 +254,8 @@
       gap: 3px;
     }
 
+    .grid.single .slot { padding: 9px 11px; }
+
     .slot.on { background: var(--on-bg); border-color: var(--on-border); }
     .slot.off { background: var(--off-bg); border-color: var(--off-border); }
     .slot.current { border-width: 1.5px; box-shadow: 0 0 0 1px currentColor inset; }
@@ -207,6 +271,8 @@
       font-size: 13px;
       font-variant-numeric: tabular-nums;
     }
+
+    .grid.single .slot-top { font-size: 14px; }
 
     .slot-bot {
       display: flex;
@@ -294,7 +360,7 @@
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       flex: 1;
-      padding: 9px 12px;
+      padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -310,6 +376,17 @@
 </head>
 <body>
   <main class="app">
+    <nav class="city-tabs" role="tablist" aria-label="Місто">
+      <button class="city-tab active" id="cityDnipro" type="button">
+        <span>Дніпро</span>
+        <span class="sub">1.1 / 3.1</span>
+      </button>
+      <button class="city-tab" id="cityLviv" type="button">
+        <span>Львів</span>
+        <span class="sub" id="lblLvivTab">4.1</span>
+      </button>
+    </nav>
+
     <header class="topbar">
       <div class="tabs" role="tablist">
         <button class="tab active" id="tabToday" type="button">
@@ -338,7 +415,7 @@
       <span class="clock" id="clock">--:--:--</span>
     </section>
 
-    <section class="grid">
+    <section class="grid" id="grid">
       <article class="col" id="col-1.1">
         <div class="col-head">
           <span class="q-title">1.1</span>
@@ -358,6 +435,29 @@
         <div class="slots" id="slots-3.1"></div>
         <div class="col-foot" id="foot-3.1"></div>
       </article>
+
+      <article class="col hidden" id="col-lviv">
+        <div class="col-head">
+          <select class="q-select" id="lvivQueueSelect" aria-label="Черга Львів">
+            <option value="1.1">1.1</option>
+            <option value="1.2">1.2</option>
+            <option value="2.1">2.1</option>
+            <option value="2.2">2.2</option>
+            <option value="3.1">3.1</option>
+            <option value="3.2">3.2</option>
+            <option value="4.1">4.1</option>
+            <option value="4.2">4.2</option>
+            <option value="5.1">5.1</option>
+            <option value="5.2">5.2</option>
+            <option value="6.1">6.1</option>
+            <option value="6.2">6.2</option>
+          </select>
+          <span class="badge wait" id="badge-lviv">...</span>
+        </div>
+        <div class="countdown" id="cd-lviv">Оновлення...</div>
+        <div class="slots" id="slots-lviv"></div>
+        <div class="col-foot" id="foot-lviv"></div>
+      </article>
     </section>
   </main>
 
@@ -374,16 +474,13 @@
       <div class="btn-row">
         <button class="btn" id="btnClearCache" type="button">Очистити кеш</button>
         <a class="btn" href="https://dnipro-svitlo.com.ua/dnipro_cek_g3_1.html" target="_blank" rel="noopener">dnipro-svitlo ↗</a>
-        <a class="btn" href="https://alerts.energy/dnipropetrovska-oblast/cek/3.1" target="_blank" rel="noopener">alerts ↗</a>
+        <a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">loe.lviv.ua ↗</a>
       </div>
     </div>
 
     <div class="field">
-      <label for="manualQueue">Ручна підміна відключень (для поточного вибраного дня)</label>
-      <select id="manualQueue">
-        <option value="1.1">Черга 1.1</option>
-        <option value="3.1">Черга 3.1</option>
-      </select>
+      <label for="manualQueue">Ручна підміна відключень (для вибраного дня)</label>
+      <select id="manualQueue"></select>
       <textarea id="manualInput" rows="3" placeholder="Вставте інтервали ВІДКЛЮЧЕНЬ, напр.: 03:30-10:30, 14:00-21:00"></textarea>
     </div>
 
@@ -395,13 +492,16 @@
 
   <script>
     const CACHE_KEY = 'cek_gh_cache_v1';
-    const MANUAL_KEY = 'cek_gh_manual_v1';
+    const MANUAL_KEY = 'cek_gh_manual_v2';
     const THEME_KEY = 'cek_gh_theme_v1';
-    const QUEUES = ['1.1', '3.1'];
+    const REGION_KEY = 'cek_gh_region_v1';
+    const LVIV_Q_KEY = 'cek_gh_lviv_q_v1';
 
+    let activeRegion = 'dnipro';
+    let lvivQueue = '4.1';
     let activeDay = 'today';
     let scheduleData = null;
-    let lastRenderedHash = { '1.1': '', '3.1': '' };
+    let lastRenderedHash = {};
     let lastFetchTs = 0;
 
     const $ = (id) => document.getElementById(id);
@@ -484,15 +584,18 @@
       return slots;
     }
 
-    function resolveQueueView(q, kyiv) {
+    function resolveQueueView(region, q, kyiv) {
       const targetIso = activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso;
-      const manualKey = `${targetIso}_${q}`;
+      const manualKey = `${region}_${targetIso}_${q}`;
       const manual = getManualOverrides()[manualKey];
       if (manual) {
         return { slots: manual, source: 'вручну', sourceUpdated: 'ручне', stale: false };
       }
 
-      const qData = scheduleData?.queues?.[q];
+      const qData =
+        scheduleData?.regions?.[region]?.queues?.[q] ||
+        (region === 'dnipro' ? scheduleData?.queues?.[q] : null);
+
       if (!qData) return { slots: [], source: '—', sourceUpdated: null, stale: false };
 
       let slots = [];
@@ -507,38 +610,59 @@
       };
     }
 
+    function syncRegionLayout() {
+      const isLviv = activeRegion === 'lviv';
+      $('cityDnipro').classList.toggle('active', !isLviv);
+      $('cityLviv').classList.toggle('active', isLviv);
+      $('lblLvivTab').textContent = lvivQueue;
+      $('lvivQueueSelect').value = lvivQueue;
+
+      $('grid').classList.toggle('single', isLviv);
+      $('col-1.1').classList.toggle('hidden', isLviv);
+      $('col-3.1').classList.toggle('hidden', isLviv);
+      $('col-lviv').classList.toggle('hidden', !isLviv);
+    }
+
     function render(flashOnDiff = false) {
       const kyiv = getKyivNow();
       $('lblToday').textContent = kyiv.short;
       $('lblTomorrow').textContent = kyiv.tomorrowShort;
       $('clock').textContent = kyiv.clock;
 
+      const items =
+        activeRegion === 'dnipro'
+          ? [
+              { domId: '1.1', q: '1.1', label: '1.1' },
+              { domId: '3.1', q: '3.1', label: '3.1' },
+            ]
+          : [{ domId: 'lviv', q: lvivQueue, label: lvivQueue }];
+
       const lightNow = [];
       const noLightNow = [];
 
-      for (const q of QUEUES) {
-        const view = resolveQueueView(q, kyiv);
-        const hash = JSON.stringify([activeDay, kyiv.iso, view.slots, view.source, view.sourceUpdated, view.stale]);
+      for (const item of items) {
+        const view = resolveQueueView(activeRegion, item.q, kyiv);
+        const hashKey = `${activeRegion}:${item.domId}`;
+        const hash = JSON.stringify([activeRegion, item.q, activeDay, kyiv.iso, view.slots, view.source, view.sourceUpdated, view.stale]);
 
-        if (hash !== lastRenderedHash[q]) {
-          const hadPrev = Boolean(lastRenderedHash[q]);
-          lastRenderedHash[q] = hash;
-          renderSlotsList(q, view, kyiv);
+        if (hash !== lastRenderedHash[hashKey]) {
+          const hadPrev = Boolean(lastRenderedHash[hashKey]);
+          lastRenderedHash[hashKey] = hash;
+          renderSlotsList(item.domId, view, kyiv);
           if (flashOnDiff && hadPrev && view.slots.length) {
-            const col = $(`col-${q}`);
+            const col = $(`col-${item.domId}`);
             col.classList.add('flash');
             setTimeout(() => col.classList.remove('flash'), 1200);
           }
         }
 
-        // Живе оновлення статусу, зворотного відліку та прогрес-бару
-        const badge = $(`badge-${q}`);
-        const cd = $(`cd-${q}`);
+        const badge = $(`badge-${item.domId}`);
+        const cd = $(`cd-${item.domId}`);
 
         if (!view.slots.length) {
           badge.className = 'badge wait';
           badge.textContent = activeDay === 'tomorrow' ? 'Ще немає' : 'Немає даних';
-          cd.textContent = activeDay === 'tomorrow' ? 'Очікується ввечері' : 'Перевірте оновлення';
+          cd.textContent = activeDay === 'tomorrow' ? 'Очікується ввечері' : 'Очікування оновлення';
           continue;
         }
 
@@ -546,25 +670,24 @@
           const offMin = view.slots.filter((s) => s.off).reduce((a, s) => a + (s.end - s.start), 0);
           badge.className = 'badge wait';
           badge.textContent = 'План';
-          cd.textContent = `Без світла: ${fmtDur(offMin)}`;
+          cd.textContent = offMin === 0 ? 'Без відключень' : `Без світла: ${fmtDur(offMin)}`;
           continue;
         }
 
         const nowSlot = view.slots.find((s) => kyiv.minutes >= s.start && kyiv.minutes < s.end) || view.slots[view.slots.length - 1];
         if (nowSlot.off) {
-          noLightNow.push(q);
+          noLightNow.push(item.label);
           badge.className = 'badge off';
           badge.textContent = 'Немає';
           cd.textContent = `Увімкнуть через ${fmtDur(nowSlot.end - kyiv.minutes)}`;
         } else {
-          lightNow.push(q);
+          lightNow.push(item.label);
           badge.className = 'badge on';
           badge.textContent = 'Є світло';
           cd.textContent = nowSlot.end === 1440 ? 'Світло до кінця доби' : `Вимкнуть через ${fmtDur(nowSlot.end - kyiv.minutes)}`;
         }
 
-        // Оновлюємо прогрес-бар без повного перерендеру списку
-        const nodes = $(`slots-${q}`).children;
+        const nodes = $(`slots-${item.domId}`).children;
         view.slots.forEach((s, i) => {
           const el = nodes[i];
           if (!el) return;
@@ -598,9 +721,9 @@
       }
     }
 
-    function renderSlotsList(q, view, kyiv) {
-      const list = $(`slots-${q}`);
-      const foot = $(`foot-${q}`);
+    function renderSlotsList(domId, view, kyiv) {
+      const list = $(`slots-${domId}`);
+      const foot = $(`foot-${domId}`);
 
       if (!view.slots.length) {
         list.innerHTML = `<div class="empty">${
@@ -646,8 +769,8 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const fresh = await res.json();
 
-        const prevSig = scheduleData ? JSON.stringify(scheduleData.queues) + scheduleData.date : '';
-        const nextSig = JSON.stringify(fresh.queues) + fresh.date;
+        const prevSig = scheduleData ? JSON.stringify(scheduleData.regions || scheduleData.queues) + scheduleData.date : '';
+        const nextSig = JSON.stringify(fresh.regions || fresh.queues) + fresh.date;
 
         scheduleData = fresh;
         lastFetchTs = Date.now();
@@ -672,10 +795,22 @@
       store.set(THEME_KEY, theme);
     }
 
-    function init() {
-      applyTheme(store.get(THEME_KEY) || 'dark');
+    function populateManualSelect() {
+      const sel = $('manualQueue');
+      sel.innerHTML = `
+        <option value="dnipro|1.1">Дніпро · Черга 1.1</option>
+        <option value="dnipro|3.1">Дніпро · Черга 3.1</option>
+        <option value="lviv|${lvivQueue}">Львів · Черга ${lvivQueue}</option>
+      `;
+      sel.value = activeRegion === 'lviv' ? `lviv|${lvivQueue}` : 'dnipro|1.1';
+    }
 
-      // 1. Миттєвий рендер із кешу (Stale-While-Revalidate)
+    function init() {
+      activeRegion = store.get(REGION_KEY) === 'lviv' ? 'lviv' : 'dnipro';
+      lvivQueue = store.get(LVIV_Q_KEY) || '4.1';
+      applyTheme(store.get(THEME_KEY) || 'dark');
+      syncRegionLayout();
+
       try {
         const cached = JSON.parse(store.get(CACHE_KEY) || 'null');
         if (cached?.data) {
@@ -685,10 +820,27 @@
         }
       } catch {}
 
-      // 2. Фонова перевірка свіжого schedule.json
       fetchSchedule(false);
 
-      // 3. Події інтерфейсу
+      $('cityDnipro').onclick = () => {
+        activeRegion = 'dnipro';
+        store.set(REGION_KEY, activeRegion);
+        syncRegionLayout();
+        render(false);
+      };
+      $('cityLviv').onclick = () => {
+        activeRegion = 'lviv';
+        store.set(REGION_KEY, activeRegion);
+        syncRegionLayout();
+        render(false);
+      };
+      $('lvivQueueSelect').onchange = (e) => {
+        lvivQueue = e.target.value;
+        store.set(LVIV_Q_KEY, lvivQueue);
+        $('lblLvivTab').textContent = lvivQueue;
+        render(false);
+      };
+
       $('tabToday').onclick = () => {
         activeDay = 'today';
         $('tabToday').classList.add('active');
@@ -708,13 +860,14 @@
       $('btnSettings').onclick = () => {
         const t = lastFetchTs ? new Date(lastFetchTs).toLocaleTimeString('uk-UA') : 'немає';
         $('cacheInfo').textContent = scheduleData ? `активний (${t})` : 'порожній';
+        populateManualSelect();
         modal.showModal();
       };
       $('btnCloseModal').onclick = () => modal.close();
       $('btnClearCache').onclick = () => {
         store.del(CACHE_KEY);
         scheduleData = null;
-        lastRenderedHash = { '1.1': '', '3.1': '' };
+        lastRenderedHash = {};
         modal.close();
         fetchSchedule(true);
       };
@@ -724,12 +877,13 @@
         const ranges = [];
         for (const m of text.matchAll(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/g)) {
           const s = Number(m[1]) * 60 + Number(m[2]);
-          const e = Number(m[3]) === 0 && Number(m[4]) === 0 ? 1440 : Number(m[3]) * 60 + Number(m[4]);
+          const e = (Number(m[3]) === 0 && Number(m[4]) === 0) || Number(m[3]) === 24 ? 1440 : Number(m[3]) * 60 + Number(m[4]);
           if (e > s && e <= 1440) ranges.push({ start: s, end: e });
         }
         if (!ranges.length) return showToast('Не знайдено інтервалів (формат 03:30-10:30)');
         const kyiv = getKyivNow();
-        const key = `${activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso}_${$('manualQueue').value}`;
+        const [region, q] = $('manualQueue').value.split('|');
+        const key = `${region}_${activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso}_${q}`;
         const all = getManualOverrides();
         all[key] = buildSlotsFromOutages(ranges);
         store.set(MANUAL_KEY, JSON.stringify(all));
@@ -745,7 +899,6 @@
         showToast('Ручні дані скинуто');
       };
 
-      // 4. Автотригери оновлення та секундний таймер
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && Date.now() - lastFetchTs > 180000) fetchSchedule(false);
       });
