@@ -1,9 +1,13 @@
 import fs from 'node:fs/promises';
 
 const OUTPUT_FILE = 'schedule.json';
-const QUEUES = ['1.1', '3.1'];
+const DNIPRO_QUEUES = ['1.1', '3.1'];
+const LVIV_QUEUES = [
+  '1.1', '1.2', '2.1', '2.2', '3.1', '3.2',
+  '4.1', '4.2', '5.1', '5.2', '6.1', '6.2',
+];
 
-const SOURCES = {
+const DNIPRO_SOURCES = {
   '1.1': [
     { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_cek_g1_1.html' },
     { name: 'kustdnipro', url: 'https://kustdnipro.com/hrafik-vidkliuchen-svitla-dnipro/cek-cherha-1-1/' },
@@ -14,10 +18,18 @@ const SOURCES = {
   ],
 };
 
+const LOE_API_URL = 'https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic';
+const LOE_FALLBACK_URL = 'https://4s.ova.net.ua/api/schedule';
+
 const UA_MONTHS_GEN = [
   'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
   'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня',
 ];
+
+const FETCH_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
+  'Accept-Language': 'uk-UA,uk;q=0.9',
+};
 
 function formatKyivDate(date) {
   const parts = Object.fromEntries(
@@ -38,6 +50,7 @@ function formatKyivDate(date) {
   return {
     iso: `${parts.year}-${parts.month}-${parts.day}`,
     short: `${parts.day}.${parts.month}`,
+    fullDot: `${parts.day}.${parts.month}.${parts.year}`,
     dayMonth: `${day} ${UA_MONTHS_GEN[month - 1]}`,
     time: `${parts.hour}:${parts.minute}`,
     y: Number(parts.year),
@@ -48,7 +61,6 @@ function formatKyivDate(date) {
 
 function getKyivContext() {
   const today = formatKyivDate(new Date());
-  // Опівдні UTC + 24 години гарантує коректну наступну дату навіть у дні переведення годинника
   const tomorrowNoon = new Date(Date.UTC(today.y, today.m - 1, today.d, 12, 0, 0) + 86400000);
   const tomorrow = formatKyivDate(tomorrowNoon);
   return { today, tomorrow };
@@ -80,7 +92,7 @@ function buildFullDaySlots(outageRanges) {
 }
 
 function htmlToLines(html) {
-  return html
+  return String(html || '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style|noscript|svg|nav|footer)[^>]*>[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<(br|\/p|\/div|\/tr|\/li|\/h[1-6]|\/section|\/article)[^>]*>/gi, '\n')
@@ -95,7 +107,28 @@ function htmlToLines(html) {
     .filter(Boolean);
 }
 
-function parseScheduleHtml(html, kyiv) {
+function extractTimeRanges(text) {
+  const ranges = [];
+  const re = /(?:з\s*)?(\d{1,2})[:.](\d{2})\s*(?:до|по|-|–|—|−)\s*(\d{1,2})[:.](\d{2})/gi;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const h1 = Number(m[1]);
+    const min1 = Number(m[2]);
+    const h2 = Number(m[3]);
+    const min2 = Number(m[4]);
+    if (h1 > 24 || h2 > 24 || min1 >= 60 || min2 >= 60) continue;
+    const start = h1 * 60 + min1;
+    const end = (h2 === 0 && min2 === 0) || (h2 === 24 && min2 === 0) ? 1440 : h2 * 60 + min2;
+    if (end > start && end <= 1440) {
+      ranges.push({ start, end });
+    }
+  }
+  return ranges;
+}
+
+/* ==================== DNIPRO (CEC) ==================== */
+
+function parseDniproHtml(html, kyiv) {
   const lines = htmlToLines(html);
   const fullText = lines.join('\n');
 
@@ -106,12 +139,9 @@ function parseScheduleHtml(html, kyiv) {
   const noOutages = { today: false, tomorrow: false };
   let section = 'none';
 
-  const rangeRe = /(\d{1,2})[:.](\d{2})\s*(?:-|–|—|−|до)\s*(\d{1,2})[:.](\d{2})/g;
-
   for (const line of lines) {
     const lower = line.toLowerCase();
 
-    // Зупиняємось, якщо дійшли до блоку навігації по інших чергах
     if (/інші черги|оберіть іншу чергу/i.test(lower) && outages.today.length > 0) {
       break;
     }
@@ -141,21 +171,8 @@ function parseScheduleHtml(html, kyiv) {
       continue;
     }
 
-    rangeRe.lastIndex = 0;
-    let m;
-    while ((m = rangeRe.exec(line)) !== null) {
-      const h1 = Number(m[1]);
-      const min1 = Number(m[2]);
-      const h2 = Number(m[3]);
-      const min2 = Number(m[4]);
-      if (h1 > 24 || h2 > 24 || min1 >= 60 || min2 >= 60) continue;
-
-      const start = h1 * 60 + min1;
-      const end = h2 === 0 && min2 === 0 ? 1440 : h2 * 60 + min2;
-      if (end > start && end <= 1440) {
-        outages[target].push({ start, end });
-      }
-    }
+    const found = extractTimeRanges(line);
+    if (found.length) outages[target].push(...found);
   }
 
   const todaySlots =
@@ -181,33 +198,220 @@ function parseScheduleHtml(html, kyiv) {
   };
 }
 
-async function fetchQueue(queue, kyiv) {
+async function fetchDniproQueue(queue, kyiv) {
   const errors = [];
-  for (const src of SOURCES[queue]) {
+  for (const src of DNIPRO_SOURCES[queue]) {
     try {
       const res = await fetch(src.url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36',
-          'Accept-Language': 'uk-UA,uk;q=0.9',
-        },
+        headers: FETCH_HEADERS,
         signal: AbortSignal.timeout(12000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const html = await res.text();
-      const parsed = parseScheduleHtml(html, kyiv);
+      const parsed = parseDniproHtml(html, kyiv);
       if (!parsed) throw new Error('0 intervals parsed');
-      return {
-        ...parsed,
-        source: src.name,
-        stale: false,
-      };
+      return { ...parsed, source: src.name, stale: false };
     } catch (err) {
       errors.push(`${src.name}: ${err.message}`);
     }
   }
-  console.warn(`[Queue ${queue}] all sources failed: ${errors.join(' | ')}`);
+  console.warn(`[Dnipro ${queue}] failed: ${errors.join(' | ')}`);
   return null;
 }
+
+/* ==================== LVIV (LOE) ==================== */
+
+function detectLoeDay(text, itemName, kyiv) {
+  const lower = text.toLowerCase();
+  const header = lower.slice(0, 350);
+
+  if (header.includes(kyiv.today.fullDot) || header.includes(kyiv.today.short) || header.includes(kyiv.today.dayMonth)) {
+    return 'today';
+  }
+  if (header.includes(kyiv.tomorrow.fullDot) || header.includes(kyiv.tomorrow.short) || header.includes(kyiv.tomorrow.dayMonth)) {
+    return 'tomorrow';
+  }
+
+  // Якщо в заголовку є інша явна дата (наприклад, вчорашня після 00:00) — ігноруємо застарілий блок
+  if (/на\s+\d{2}\.\d{2}(?:\.\d{4})?/.test(header)) {
+    return null;
+  }
+
+  const nameLower = String(itemName || '').toLowerCase();
+  if (nameLower.includes('today') || nameLower.includes('сьогодні')) return 'today';
+  if (nameLower.includes('tomorrow') || nameLower.includes('завтра')) return 'tomorrow';
+  return null;
+}
+
+function parseLoeHtmlBlock(html, kyiv) {
+  const lines = htmlToLines(html);
+  const fullText = lines.join('\n');
+  if (!fullText.trim()) return null;
+
+  const updMatch = fullText.match(/(?:станом на|оновлен[оа])[^\n]{0,35}?(\d{1,2}:\d{2})/i);
+  const sourceUpdated = updMatch ? updMatch[1] : null;
+
+  const parsedQueues = {};
+  const matches = [...fullText.matchAll(/група\s+([1-6]\.[12])\b/gi)];
+
+  if (matches.length > 0) {
+    for (let i = 0; i < matches.length; i++) {
+      const q = matches[i][1];
+      const startIdx = matches[i].index + matches[i][0].length;
+      const endIdx = i + 1 < matches.length ? matches[i + 1].index : fullText.length;
+      let chunk = fullText.slice(startIdx, endIdx);
+      chunk = chunk.split(/інформація станом|дізнатися свою|у разі змін|графік може/i)[0];
+
+      const ranges = extractTimeRanges(chunk);
+      if (ranges.length > 0) {
+        parsedQueues[q] = buildFullDaySlots(ranges);
+      } else if (/електроенергія є|світло є|відключень нем|не заплановано|без відключень|не застосову/i.test(chunk)) {
+        parsedQueues[q] = [{ start: 0, end: 1440, off: false }];
+      }
+    }
+  } else if (/графік[иі]?[^\n]{0,40}(?:не застосову|скасовано)|відключень не заплановано|без відключень/i.test(fullText)) {
+    for (const q of LVIV_QUEUES) {
+      parsedQueues[q] = [{ start: 0, end: 1440, off: false }];
+    }
+  }
+
+  return Object.keys(parsedQueues).length > 0 ? { queues: parsedQueues, sourceUpdated } : null;
+}
+
+function collectMenuItems(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (Array.isArray(node)) {
+    node.forEach((n) => collectMenuItems(n, out));
+    return out;
+  }
+  if (typeof node.rawHtml === 'string' || typeof node.rawMobileHtml === 'string') {
+    out.push(node);
+  }
+  for (const key of ['hydra:member', 'member', 'menuItems', 'items', 'data']) {
+    if (node[key]) collectMenuItems(node[key], out);
+  }
+  return out;
+}
+
+async function fetchLvivFromLoeApi(kyiv) {
+  const res = await fetch(LOE_API_URL, {
+    headers: { ...FETCH_HEADERS, Accept: 'application/json, application/ld+json' },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+
+  const items = collectMenuItems(data);
+  const byDay = { today: null, tomorrow: null };
+
+  for (const item of items) {
+    for (const html of [item.rawHtml, item.rawMobileHtml]) {
+      if (!html) continue;
+      const linesText = htmlToLines(html).join('\n');
+      const day = detectLoeDay(linesText, item.name || item.slug, kyiv);
+      if (!day || byDay[day]) continue;
+      const parsed = parseLoeHtmlBlock(html, kyiv);
+      if (parsed) {
+        byDay[day] = parsed;
+        break;
+      }
+    }
+  }
+
+  if (!byDay.today && !byDay.tomorrow) throw new Error('no LOE schedule blocks parsed');
+
+  const result = {};
+  for (const q of LVIV_QUEUES) {
+    const todaySlots = byDay.today?.queues?.[q] || null;
+    const tomorrowSlots = byDay.tomorrow?.queues?.[q] || [];
+    if (todaySlots || tomorrowSlots.length) {
+      result[q] = {
+        today: todaySlots || [],
+        tomorrow: tomorrowSlots,
+        source: 'loe.lviv.ua',
+        sourceUpdated: byDay.today?.sourceUpdated || byDay.tomorrow?.sourceUpdated || kyiv.today.time,
+        stale: false,
+      };
+    }
+  }
+  return Object.keys(result).length ? result : null;
+}
+
+function parseSlotsFlexible(val) {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    const ranges = extractTimeRanges(val);
+    if (ranges.length) return buildFullDaySlots(ranges);
+    if (/є світло|електроенергія є|без відключ/i.test(val)) return [{ start: 0, end: 1440, off: false }];
+    return null;
+  }
+  if (Array.isArray(val)) {
+    if (val.length === 0) return [{ start: 0, end: 1440, off: false }];
+    const ranges = [];
+    for (const item of val) {
+      if (typeof item === 'string') {
+        ranges.push(...extractTimeRanges(item));
+      } else if (item && typeof item === 'object') {
+        const s = item.start ?? item.from ?? item.begin;
+        const e = item.end ?? item.to ?? item.finish;
+        if (typeof s === 'number' && typeof e === 'number') {
+          if (item.off === false || item.status === 'on' || item.type === 'on') continue;
+          ranges.push({ start: s <= 24 ? s * 60 : s, end: e <= 24 ? e * 60 : e });
+        } else if (typeof s === 'string' && typeof e === 'string') {
+          ranges.push(...extractTimeRanges(`${s}-${e}`));
+        }
+      }
+    }
+    if (ranges.length) return buildFullDaySlots(ranges);
+  }
+  return null;
+}
+
+async function fetchLvivFromFallback(kyiv) {
+  const res = await fetch(LOE_FALLBACK_URL, {
+    headers: { ...FETCH_HEADERS, Accept: 'application/json' },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+
+  const todayMap = data?.today?.groups || data?.today?.queues || data?.today || data?.groups || data?.schedules?.today || {};
+  const tomorrowMap = data?.tomorrow?.groups || data?.tomorrow?.queues || data?.tomorrow || data?.schedules?.tomorrow || {};
+
+  const result = {};
+  for (const q of LVIV_QUEUES) {
+    const todaySlots = parseSlotsFlexible(todayMap[q]);
+    const tomorrowSlots = parseSlotsFlexible(tomorrowMap[q]) || [];
+    if (todaySlots) {
+      result[q] = {
+        today: todaySlots,
+        tomorrow: tomorrowSlots,
+        source: '4s.ova.net.ua',
+        sourceUpdated: kyiv.today.time,
+        stale: false,
+      };
+    }
+  }
+  if (!Object.keys(result).length) throw new Error('unrecognized fallback schema');
+  return result;
+}
+
+async function fetchLvivQueues(kyiv) {
+  try {
+    const primary = await fetchLvivFromLoeApi(kyiv);
+    if (primary) return primary;
+  } catch (err) {
+    console.warn(`[Lviv LOE API] failed: ${err.message}`);
+  }
+  try {
+    return await fetchLvivFromFallback(kyiv);
+  } catch (err) {
+    console.warn(`[Lviv Fallback] failed: ${err.message}`);
+    return null;
+  }
+}
+
+/* ==================== MERGE & WRITE ==================== */
 
 async function readExisting() {
   try {
@@ -215,6 +419,50 @@ async function readExisting() {
   } catch {
     return null;
   }
+}
+
+function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
+  if (fresh && fresh.today?.length) {
+    const tomorrow =
+      fresh.tomorrow?.length > 0
+        ? fresh.tomorrow
+        : prevDoc?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length
+          ? prevQ.tomorrow
+          : [];
+    return {
+      today: fresh.today,
+      tomorrow,
+      source: fresh.source,
+      sourceUpdated: fresh.sourceUpdated || kyiv.today.time,
+      stale: false,
+    };
+  }
+
+  if (prevDoc?.date === kyiv.today.iso && prevQ?.today?.length) {
+    return {
+      ...prevQ,
+      tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : (prevQ.tomorrow || []),
+      stale: true,
+    };
+  }
+
+  if (prevDoc?.tomorrowDate === kyiv.today.iso && prevQ?.tomorrow?.length) {
+    return {
+      today: prevQ.tomorrow,
+      tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
+      source: prevQ.source,
+      sourceUpdated: prevQ.sourceUpdated,
+      stale: true,
+    };
+  }
+
+  return {
+    today: [],
+    tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
+    source: 'unavailable',
+    sourceUpdated: null,
+    stale: true,
+  };
 }
 
 function comparablePayload(doc) {
@@ -228,63 +476,35 @@ async function main() {
   const kyiv = getKyivContext();
   const prev = await readExisting();
 
-  const results = await Promise.all(QUEUES.map((q) => fetchQueue(q, kyiv)));
-  const queues = {};
+  const [dniproResults, lvivFreshMap] = await Promise.all([
+    Promise.all(DNIPRO_QUEUES.map((q) => fetchDniproQueue(q, kyiv))),
+    fetchLvivQueues(kyiv),
+  ]);
 
-  QUEUES.forEach((q, idx) => {
-    const fresh = results[idx];
-    const prevQ = prev?.queues?.[q];
-
-    if (fresh) {
-      // Якщо свіжий запит ще не бачить завтра, але в попередньому файлі на цю ж дату завтра вже було — зберігаємо
-      const tomorrow =
-        fresh.tomorrow.length > 0
-          ? fresh.tomorrow
-          : prev?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length
-            ? prevQ.tomorrow
-            : [];
-
-      queues[q] = {
-        today: fresh.today,
-        tomorrow,
-        source: fresh.source,
-        sourceUpdated: fresh.sourceUpdated || kyiv.today.time,
-        stale: false,
-      };
-      return;
-    }
-
-    // Фолбек на збережені дані, якщо джерело тимчасово недоступне
-    if (prev?.date === kyiv.today.iso && prevQ?.today?.length) {
-      queues[q] = { ...prevQ, stale: true };
-    } else if (prev?.tomorrowDate === kyiv.today.iso && prevQ?.tomorrow?.length) {
-      // Перехід через північ, коли джерело ще лежить: промоутимо "завтра" в "сьогодні"
-      queues[q] = {
-        today: prevQ.tomorrow,
-        tomorrow: [],
-        source: prevQ.source,
-        sourceUpdated: prevQ.sourceUpdated,
-        stale: true,
-      };
-    } else {
-      queues[q] = {
-        today: [],
-        tomorrow: [],
-        source: 'unavailable',
-        sourceUpdated: null,
-        stale: true,
-      };
-    }
+  const dniproQueues = {};
+  DNIPRO_QUEUES.forEach((q, idx) => {
+    const prevQ = prev?.regions?.dnipro?.queues?.[q] || prev?.queues?.[q];
+    dniproQueues[q] = mergeQueueWithFallback(dniproResults[idx], prevQ, prev, kyiv);
   });
 
+  const lvivQueues = {};
+  for (const q of LVIV_QUEUES) {
+    const prevQ = prev?.regions?.lviv?.queues?.[q];
+    lvivQueues[q] = mergeQueueWithFallback(lvivFreshMap?.[q] || null, prevQ, prev, kyiv);
+  }
+
   const next = {
-    version: 1,
+    version: 2,
     date: kyiv.today.iso,
     dateShort: kyiv.today.short,
     tomorrowDate: kyiv.tomorrow.iso,
     tomorrowShort: kyiv.tomorrow.short,
     updatedAt: new Date().toISOString(),
-    queues,
+    regions: {
+      dnipro: { queues: dniproQueues },
+      lviv: { queues: lvivQueues },
+    },
+    queues: dniproQueues,
   };
 
   if (prev && comparablePayload(prev) === comparablePayload(next)) {
