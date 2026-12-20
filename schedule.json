@@ -4,7 +4,7 @@
   "dateShort": "20.12",
   "tomorrowDate": "2026-12-21",
   "tomorrowShort": "21.12",
-  "updatedAt": "2026-12-20T02:24:53.437Z",
+  "updatedAt": "2026-12-20T06:39:48.103Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -79,18 +79,70 @@
     "dnipro_dtek": {
       "queues": {
         "17.1": {
-          "today": [],
+          "today": [
+            {
+              "start": 0,
+              "end": 240,
+              "off": true
+            },
+            {
+              "start": 240,
+              "end": 420,
+              "off": false
+            },
+            {
+              "start": 420,
+              "end": 870,
+              "off": true
+            },
+            {
+              "start": 870,
+              "end": 1050,
+              "off": false
+            },
+            {
+              "start": 1050,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "tomorrow": [],
-          "source": "unavailable",
-          "sourceUpdated": null,
-          "stale": true
+          "source": "yasno/dtek",
+          "sourceUpdated": "22:15",
+          "stale": false
         },
         "18.1": {
-          "today": [],
+          "today": [
+            {
+              "start": 0,
+              "end": 240,
+              "off": true
+            },
+            {
+              "start": 240,
+              "end": 420,
+              "off": false
+            },
+            {
+              "start": 420,
+              "end": 870,
+              "off": true
+            },
+            {
+              "start": 870,
+              "end": 1050,
+              "off": false
+            },
+            {
+              "start": 1050,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "tomorrow": [],
-          "source": "unavailable",
-          "sourceUpdated": null,
-          "stale": true
+          "source": "yasno/dtek",
+          "sourceUpdated": "22:15",
+          "stale": false
         }
       }
     },
