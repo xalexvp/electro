@@ -1,10 +1,10 @@
 {
   "version": 3,
-  "date": "2026-12-20",
-  "dateShort": "20.12",
-  "tomorrowDate": "2026-12-21",
-  "tomorrowShort": "21.12",
-  "updatedAt": "2026-12-20T21:35:14.074Z",
+  "date": "2026-12-21",
+  "dateShort": "21.12",
+  "tomorrowDate": "2026-12-22",
+  "tomorrowShort": "22.12",
+  "updatedAt": "2026-12-20T23:07:56.422Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -12,21 +12,21 @@
           "today": [
             {
               "start": 0,
-              "end": 420,
+              "end": 240,
               "off": true
             },
             {
-              "start": 420,
+              "start": 240,
               "end": 450,
               "off": false
             },
             {
               "start": 450,
-              "end": 1050,
+              "end": 870,
               "off": true
             },
             {
-              "start": 1050,
+              "start": 870,
               "end": 1080,
               "off": false
             },
@@ -37,8 +37,8 @@
             }
           ],
           "tomorrow": [],
-          "source": "dnipro-svitlo",
-          "sourceUpdated": "20:10",
+          "source": "yasno/cek",
+          "sourceUpdated": "20:25",
           "stale": false
         },
         "3.1": {
@@ -50,21 +50,21 @@
             },
             {
               "start": 30,
-              "end": 630,
+              "end": 450,
               "off": true
             },
             {
-              "start": 630,
+              "start": 450,
               "end": 660,
               "off": false
             },
             {
               "start": 660,
-              "end": 1260,
+              "end": 1080,
               "off": true
             },
             {
-              "start": 1260,
+              "start": 1080,
               "end": 1290,
               "off": false
             },
@@ -75,8 +75,8 @@
             }
           ],
           "tomorrow": [],
-          "source": "dnipro-svitlo",
-          "sourceUpdated": "20:10",
+          "source": "yasno/cek",
+          "sourceUpdated": "20:25",
           "stale": false
         }
       }
@@ -85,33 +85,6 @@
       "queues": {
         "17.1": {
           "today": [
-            {
-              "start": 0,
-              "end": 240,
-              "off": true
-            },
-            {
-              "start": 240,
-              "end": 420,
-              "off": false
-            },
-            {
-              "start": 420,
-              "end": 870,
-              "off": true
-            },
-            {
-              "start": 870,
-              "end": 1050,
-              "off": false
-            },
-            {
-              "start": 1050,
-              "end": 1440,
-              "off": true
-            }
-          ],
-          "tomorrow": [
             {
               "start": 0,
               "end": 60,
@@ -143,39 +116,13 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "yasno/dtek",
           "sourceUpdated": "21:30",
           "stale": false
         },
         "18.1": {
           "today": [
-            {
-              "start": 0,
-              "end": 240,
-              "off": true
-            },
-            {
-              "start": 240,
-              "end": 420,
-              "off": false
-            },
-            {
-              "start": 420,
-              "end": 870,
-              "off": true
-            },
-            {
-              "start": 870,
-              "end": 1050,
-              "off": false
-            },
-            {
-              "start": 1050,
-              "end": 1440,
-              "off": true
-            }
-          ],
-          "tomorrow": [
             {
               "start": 0,
               "end": 240,
@@ -202,6 +149,7 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "yasno/dtek",
           "sourceUpdated": "21:30",
           "stale": false
@@ -214,26 +162,46 @@
           "today": [
             {
               "start": 0,
+              "end": 960,
+              "off": false
+            },
+            {
+              "start": 960,
+              "end": 1200,
+              "off": true
+            },
+            {
+              "start": 1200,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "1.2": {
           "today": [
             {
               "start": 0,
+              "end": 480,
+              "off": false
+            },
+            {
+              "start": 480,
+              "end": 720,
+              "off": true
+            },
+            {
+              "start": 720,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "2.1": {
@@ -246,7 +214,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "2.2": {
@@ -259,7 +227,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "3.1": {
@@ -272,7 +240,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "3.2": {
@@ -285,85 +253,145 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "4.1": {
           "today": [
             {
               "start": 0,
+              "end": 960,
+              "off": false
+            },
+            {
+              "start": 960,
+              "end": 1200,
+              "off": true
+            },
+            {
+              "start": 1200,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "4.2": {
           "today": [
             {
               "start": 0,
+              "end": 960,
+              "off": false
+            },
+            {
+              "start": 960,
+              "end": 1200,
+              "off": true
+            },
+            {
+              "start": 1200,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "5.1": {
           "today": [
             {
               "start": 0,
+              "end": 720,
+              "off": false
+            },
+            {
+              "start": 720,
+              "end": 960,
+              "off": true
+            },
+            {
+              "start": 960,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "5.2": {
           "today": [
             {
               "start": 0,
+              "end": 840,
+              "off": false
+            },
+            {
+              "start": 840,
+              "end": 960,
+              "off": true
+            },
+            {
+              "start": 960,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "6.1": {
           "today": [
             {
               "start": 0,
+              "end": 480,
+              "off": false
+            },
+            {
+              "start": 480,
+              "end": 720,
+              "off": true
+            },
+            {
+              "start": 720,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         },
         "6.2": {
           "today": [
             {
               "start": 0,
+              "end": 720,
+              "off": false
+            },
+            {
+              "start": 720,
+              "end": 960,
+              "off": true
+            },
+            {
+              "start": 960,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "13:37",
+          "sourceUpdated": "20:29",
           "stale": false
         }
       }
@@ -374,21 +402,21 @@
       "today": [
         {
           "start": 0,
-          "end": 420,
+          "end": 240,
           "off": true
         },
         {
-          "start": 420,
+          "start": 240,
           "end": 450,
           "off": false
         },
         {
           "start": 450,
-          "end": 1050,
+          "end": 870,
           "off": true
         },
         {
-          "start": 1050,
+          "start": 870,
           "end": 1080,
           "off": false
         },
@@ -399,8 +427,8 @@
         }
       ],
       "tomorrow": [],
-      "source": "dnipro-svitlo",
-      "sourceUpdated": "20:10",
+      "source": "yasno/cek",
+      "sourceUpdated": "20:25",
       "stale": false
     },
     "3.1": {
@@ -412,21 +440,21 @@
         },
         {
           "start": 30,
-          "end": 630,
+          "end": 450,
           "off": true
         },
         {
-          "start": 630,
+          "start": 450,
           "end": 660,
           "off": false
         },
         {
           "start": 660,
-          "end": 1260,
+          "end": 1080,
           "off": true
         },
         {
-          "start": 1260,
+          "start": 1080,
           "end": 1290,
           "off": false
         },
@@ -437,8 +465,8 @@
         }
       ],
       "tomorrow": [],
-      "source": "dnipro-svitlo",
-      "sourceUpdated": "20:10",
+      "source": "yasno/cek",
+      "sourceUpdated": "20:25",
       "stale": false
     }
   }
