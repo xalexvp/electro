@@ -59,7 +59,7 @@
       gap: 8px;
     }
 
-    .city-tabs {
+    .city-tabs, .op-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: var(--surface);
@@ -69,7 +69,9 @@
       gap: 3px;
     }
 
-    .city-tab {
+    .op-tabs.hidden { display: none; }
+
+    .city-tab, .op-tab {
       border: 0;
       background: transparent;
       color: var(--muted);
@@ -84,13 +86,15 @@
       gap: 5px;
     }
 
-    .city-tab span.sub {
+    .op-tab { padding: 6px 6px; font-size: 12px; }
+
+    .city-tab span.sub, .op-tab span.sub {
       font-size: 11px;
       font-weight: 600;
       opacity: 0.8;
     }
 
-    .city-tab.active {
+    .city-tab.active, .op-tab.active {
       background: var(--card);
       color: var(--text);
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
@@ -379,11 +383,22 @@
     <nav class="city-tabs" role="tablist" aria-label="Місто">
       <button class="city-tab active" id="cityDnipro" type="button">
         <span>Дніпро</span>
-        <span class="sub">1.1 / 3.1</span>
+        <span class="sub" id="lblDniproTab">ЦЕК</span>
       </button>
       <button class="city-tab" id="cityLviv" type="button">
         <span>Львів</span>
         <span class="sub" id="lblLvivTab">4.1</span>
+      </button>
+    </nav>
+
+    <nav class="op-tabs" id="dniproOpTabs" role="tablist" aria-label="Оператор Дніпро">
+      <button class="op-tab active" id="opCek" type="button">
+        <span>ЦЕК</span>
+        <span class="sub">1.1 / 3.1</span>
+      </button>
+      <button class="op-tab" id="opDtek" type="button">
+        <span>ДТЕК</span>
+        <span class="sub">17.1 / 18.1</span>
       </button>
     </nav>
 
@@ -416,24 +431,24 @@
     </section>
 
     <section class="grid" id="grid">
-      <article class="col" id="col-1.1">
+      <article class="col" id="col-a">
         <div class="col-head">
-          <span class="q-title">1.1</span>
-          <span class="badge wait" id="badge-1.1">...</span>
+          <span class="q-title" id="title-a">1.1</span>
+          <span class="badge wait" id="badge-a">...</span>
         </div>
-        <div class="countdown" id="cd-1.1">Оновлення...</div>
-        <div class="slots" id="slots-1.1"></div>
-        <div class="col-foot" id="foot-1.1"></div>
+        <div class="countdown" id="cd-a">Оновлення...</div>
+        <div class="slots" id="slots-a"></div>
+        <div class="col-foot" id="foot-a"></div>
       </article>
 
-      <article class="col" id="col-3.1">
+      <article class="col" id="col-b">
         <div class="col-head">
-          <span class="q-title">3.1</span>
-          <span class="badge wait" id="badge-3.1">...</span>
+          <span class="q-title" id="title-b">3.1</span>
+          <span class="badge wait" id="badge-b">...</span>
         </div>
-        <div class="countdown" id="cd-3.1">Оновлення...</div>
-        <div class="slots" id="slots-3.1"></div>
-        <div class="col-foot" id="foot-3.1"></div>
+        <div class="countdown" id="cd-b">Оновлення...</div>
+        <div class="slots" id="slots-b"></div>
+        <div class="col-foot" id="foot-b"></div>
       </article>
 
       <article class="col hidden" id="col-lviv">
@@ -473,8 +488,8 @@
       <span>Кеш: <b id="cacheInfo">—</b></span>
       <div class="btn-row">
         <button class="btn" id="btnClearCache" type="button">Очистити кеш</button>
-        <a class="btn" href="https://dnipro-svitlo.com.ua/dnipro_cek_g3_1.html" target="_blank" rel="noopener">dnipro-svitlo ↗</a>
-        <a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">loe.lviv.ua ↗</a>
+        <a class="btn" href="https://dnipro-svitlo.com.ua/dnipro_dtek.html" target="_blank" rel="noopener">ДТЕК ↗</a>
+        <a class="btn" href="https://poweron.loe.lviv.ua/" target="_blank" rel="noopener">Львів ↗</a>
       </div>
     </div>
 
@@ -495,9 +510,11 @@
     const MANUAL_KEY = 'cek_gh_manual_v2';
     const THEME_KEY = 'cek_gh_theme_v1';
     const REGION_KEY = 'cek_gh_region_v1';
+    const DNIPRO_OP_KEY = 'cek_gh_dnipro_op_v1';
     const LVIV_Q_KEY = 'cek_gh_lviv_q_v1';
 
     let activeRegion = 'dnipro';
+    let dniproOp = 'cek';
     let lvivQueue = '4.1';
     let activeDay = 'today';
     let scheduleData = null;
@@ -584,17 +601,22 @@
       return slots;
     }
 
-    function resolveQueueView(region, q, kyiv) {
+    function getActiveDataRegionKey() {
+      if (activeRegion === 'lviv') return 'lviv';
+      return dniproOp === 'dtek' ? 'dnipro_dtek' : 'dnipro';
+    }
+
+    function resolveQueueView(regionKey, q, kyiv) {
       const targetIso = activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso;
-      const manualKey = `${region}_${targetIso}_${q}`;
+      const manualKey = `${regionKey}_${targetIso}_${q}`;
       const manual = getManualOverrides()[manualKey];
       if (manual) {
         return { slots: manual, source: 'вручну', sourceUpdated: 'ручне', stale: false };
       }
 
       const qData =
-        scheduleData?.regions?.[region]?.queues?.[q] ||
-        (region === 'dnipro' ? scheduleData?.queues?.[q] : null);
+        scheduleData?.regions?.[regionKey]?.queues?.[q] ||
+        (regionKey === 'dnipro' ? scheduleData?.queues?.[q] : null);
 
       if (!qData) return { slots: [], source: '—', sourceUpdated: null, stale: false };
 
@@ -612,15 +634,27 @@
 
     function syncRegionLayout() {
       const isLviv = activeRegion === 'lviv';
+      const isDtek = dniproOp === 'dtek';
+
       $('cityDnipro').classList.toggle('active', !isLviv);
       $('cityLviv').classList.toggle('active', isLviv);
+      $('lblDniproTab').textContent = isDtek ? 'ДТЕК' : 'ЦЕК';
       $('lblLvivTab').textContent = lvivQueue;
       $('lvivQueueSelect').value = lvivQueue;
 
+      $('dniproOpTabs').classList.toggle('hidden', isLviv);
+      $('opCek').classList.toggle('active', !isDtek);
+      $('opDtek').classList.toggle('active', isDtek);
+
       $('grid').classList.toggle('single', isLviv);
-      $('col-1.1').classList.toggle('hidden', isLviv);
-      $('col-3.1').classList.toggle('hidden', isLviv);
+      $('col-a').classList.toggle('hidden', isLviv);
+      $('col-b').classList.toggle('hidden', isLviv);
       $('col-lviv').classList.toggle('hidden', !isLviv);
+
+      if (!isLviv) {
+        $('title-a').textContent = isDtek ? '17.1' : '1.1';
+        $('title-b').textContent = isDtek ? '18.1' : '3.1';
+      }
     }
 
     function render(flashOnDiff = false) {
@@ -629,21 +663,27 @@
       $('lblTomorrow').textContent = kyiv.tomorrowShort;
       $('clock').textContent = kyiv.clock;
 
+      const regionKey = getActiveDataRegionKey();
       const items =
-        activeRegion === 'dnipro'
-          ? [
-              { domId: '1.1', q: '1.1', label: '1.1' },
-              { domId: '3.1', q: '3.1', label: '3.1' },
-            ]
-          : [{ domId: 'lviv', q: lvivQueue, label: lvivQueue }];
+        activeRegion === 'lviv'
+          ? [{ domId: 'lviv', q: lvivQueue, label: lvivQueue }]
+          : dniproOp === 'dtek'
+            ? [
+                { domId: 'a', q: '17.1', label: '17.1' },
+                { domId: 'b', q: '18.1', label: '18.1' },
+              ]
+            : [
+                { domId: 'a', q: '1.1', label: '1.1' },
+                { domId: 'b', q: '3.1', label: '3.1' },
+              ];
 
       const lightNow = [];
       const noLightNow = [];
 
       for (const item of items) {
-        const view = resolveQueueView(activeRegion, item.q, kyiv);
-        const hashKey = `${activeRegion}:${item.domId}`;
-        const hash = JSON.stringify([activeRegion, item.q, activeDay, kyiv.iso, view.slots, view.source, view.sourceUpdated, view.stale]);
+        const view = resolveQueueView(regionKey, item.q, kyiv);
+        const hashKey = `${item.domId}`;
+        const hash = JSON.stringify([regionKey, item.q, activeDay, kyiv.iso, view.slots, view.source, view.sourceUpdated, view.stale]);
 
         if (hash !== lastRenderedHash[hashKey]) {
           const hadPrev = Boolean(lastRenderedHash[hashKey]);
@@ -798,15 +838,19 @@
     function populateManualSelect() {
       const sel = $('manualQueue');
       sel.innerHTML = `
-        <option value="dnipro|1.1">Дніпро · Черга 1.1</option>
-        <option value="dnipro|3.1">Дніпро · Черга 3.1</option>
+        <option value="dnipro|1.1">Дніпро · ЦЕК 1.1</option>
+        <option value="dnipro|3.1">Дніпро · ЦЕК 3.1</option>
+        <option value="dnipro_dtek|17.1">Дніпро · ДТЕК 17.1</option>
+        <option value="dnipro_dtek|18.1">Дніпро · ДТЕК 18.1</option>
         <option value="lviv|${lvivQueue}">Львів · Черга ${lvivQueue}</option>
       `;
-      sel.value = activeRegion === 'lviv' ? `lviv|${lvivQueue}` : 'dnipro|1.1';
+      if (activeRegion === 'lviv') sel.value = `lviv|${lvivQueue}`;
+      else sel.value = dniproOp === 'dtek' ? 'dnipro_dtek|17.1' : 'dnipro|1.1';
     }
 
     function init() {
       activeRegion = store.get(REGION_KEY) === 'lviv' ? 'lviv' : 'dnipro';
+      dniproOp = store.get(DNIPRO_OP_KEY) === 'dtek' ? 'dtek' : 'cek';
       lvivQueue = store.get(LVIV_Q_KEY) || '4.1';
       applyTheme(store.get(THEME_KEY) || 'dark');
       syncRegionLayout();
@@ -831,6 +875,18 @@
       $('cityLviv').onclick = () => {
         activeRegion = 'lviv';
         store.set(REGION_KEY, activeRegion);
+        syncRegionLayout();
+        render(false);
+      };
+      $('opCek').onclick = () => {
+        dniproOp = 'cek';
+        store.set(DNIPRO_OP_KEY, dniproOp);
+        syncRegionLayout();
+        render(false);
+      };
+      $('opDtek').onclick = () => {
+        dniproOp = 'dtek';
+        store.set(DNIPRO_OP_KEY, dniproOp);
         syncRegionLayout();
         render(false);
       };
@@ -882,8 +938,8 @@
         }
         if (!ranges.length) return showToast('Не знайдено інтервалів (формат 03:30-10:30)');
         const kyiv = getKyivNow();
-        const [region, q] = $('manualQueue').value.split('|');
-        const key = `${region}_${activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso}_${q}`;
+        const [regionKey, q] = $('manualQueue').value.split('|');
+        const key = `${regionKey}_${activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso}_${q}`;
         const all = getManualOverrides();
         all[key] = buildSlotsFromOutages(ranges);
         store.set(MANUAL_KEY, JSON.stringify(all));
