@@ -1,0 +1,87 @@
+name: Update & Deploy CEC Schedule
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cek-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.commit.outputs.should_deploy }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch schedules
+        run: node scripts/update-schedule.mjs
+
+      - name: Commit schedule if changed
+        id: commit
+        run: |
+          if [ ! -f schedule.json ]; then
+            echo "schedule.json not created"
+            exit 1
+          fi
+
+          CHANGED="false"
+          if ! git diff --quiet schedule.json 2>/dev/null || [ -n "$(git ls-files --others --exclude-standard schedule.json)" ]; then
+            CHANGED="true"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add schedule.json
+            git commit -m "chore: update schedule $(TZ=Europe/Kyiv date '+%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+          if [ "$CHANGED" = "true" ] || [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html schedule.json manifest.webmanifest icon.svg _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
