@@ -19,12 +19,17 @@ const DNIPRO_CEK_SOURCES = {
   ],
 };
 
-const DNIPRO_DTEK_SOURCES = {
+const DNIPRO_DTEK_YASNO_URL =
+  'https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages';
+
+const DNIPRO_DTEK_FALLBACK_SOURCES = {
   '17.1': [
-    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_dtek_g17_1.html' },
+    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_g17_1.html' },
+    { name: 'kustdnipro', url: 'https://kustdnipro.com/hrafik-vidkliuchen-svitla-dnipro/dtek-hrupa-17/' },
   ],
   '18.1': [
-    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_dtek_g18_1.html' },
+    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_g18_1.html' },
+    { name: 'kustdnipro', url: 'https://kustdnipro.com/hrafik-vidkliuchen-svitla-dnipro/dtek-hrupa-18/' },
   ],
 };
 
@@ -74,6 +79,13 @@ function getKyivContext() {
   const tomorrowNoon = new Date(Date.UTC(today.y, today.m - 1, today.d, 12, 0, 0) + 86400000);
   const tomorrow = formatKyivDate(tomorrowNoon);
   return { today, tomorrow };
+}
+
+function formatUpdatedTime(isoStr, fallbackTime) {
+  if (!isoStr) return fallbackTime;
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return fallbackTime;
+  return formatKyivDate(d).time;
 }
 
 function buildFullDaySlots(outageRanges) {
@@ -152,7 +164,7 @@ function parseDniproHtml(html, kyiv) {
   for (const line of lines) {
     const lower = line.toLowerCase();
 
-    if (/інші черги|оберіть іншу чергу|інші групи/i.test(lower) && outages.today.length > 0) {
+    if (/інші черги|оберіть іншу чергу|інші групи|архів/i.test(lower) && outages.today.length > 0) {
       break;
     }
 
@@ -176,7 +188,7 @@ function parseDniproHtml(html, kyiv) {
       continue;
     }
 
-    if (/приклад|легенда|позначення/i.test(lower)) continue;
+    if (/приклад|легенда|позначення|архів/i.test(lower)) continue;
     if (/світло є|зі світлом|буде світло/i.test(lower) && !/немає|відключ|без світла/i.test(lower)) {
       continue;
     }
@@ -227,6 +239,79 @@ async function fetchDniproQueue(label, queue, sources, kyiv) {
   }
   console.warn(`[${label} ${queue}] failed: ${errors.join(' | ')}`);
   return null;
+}
+
+function parseYasnoSlots(dayObj) {
+  if (!dayObj || typeof dayObj !== 'object') return null;
+  if (dayObj.status === 'WaitingForSchedule' || dayObj.status === 'EmergencyShutdowns') return null;
+  if (!Array.isArray(dayObj.slots) || dayObj.slots.length === 0) return null;
+
+  const outages = [];
+  for (const s of dayObj.slots) {
+    const start = Number(s.start);
+    const end = Number(s.end);
+    const type = String(s.type || '').toLowerCase();
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start && type !== 'notplanned') {
+      outages.push({ start, end });
+    }
+  }
+  return buildFullDaySlots(outages);
+}
+
+function pickYasnoDay(groupObj, expectedIso, fallbackKey) {
+  const days = [groupObj.today, groupObj.tomorrow].filter((d) => d && typeof d === 'object');
+  const byDate = days.find((d) => typeof d.date === 'string' && d.date.startsWith(expectedIso));
+  if (byDate) return parseYasnoSlots(byDate);
+  const fb = groupObj[fallbackKey];
+  if (fb && typeof fb.date !== 'string') return parseYasnoSlots(fb);
+  return null;
+}
+
+async function fetchDtekFromYasno(queues, kyiv) {
+  try {
+    const res = await fetch(DNIPRO_DTEK_YASNO_URL, {
+      headers: { ...FETCH_HEADERS, Accept: 'application/json' },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    const out = {};
+    for (const q of queues) {
+      const g = data?.[q];
+      if (!g || typeof g !== 'object') continue;
+      const todaySlots = pickYasnoDay(g, kyiv.today.iso, 'today');
+      const tomorrowSlots = pickYasnoDay(g, kyiv.tomorrow.iso, 'tomorrow') || [];
+      if (todaySlots) {
+        out[q] = {
+          today: todaySlots,
+          tomorrow: tomorrowSlots,
+          source: 'yasno/dtek',
+          sourceUpdated: formatUpdatedTime(g.updatedOn, kyiv.today.time),
+          stale: false,
+        };
+      }
+    }
+    return out;
+  } catch (err) {
+    console.warn(`[Dnipro DTEK YASNO] failed: ${err.message}`);
+    return {};
+  }
+}
+
+async function fetchDtekQueues(queues, kyiv) {
+  const yasnoMap = await fetchDtekFromYasno(queues, kyiv);
+  const results = {};
+  await Promise.all(
+    queues.map(async (q) => {
+      if (yasnoMap[q]) {
+        results[q] = yasnoMap[q];
+      } else {
+        results[q] = await fetchDniproQueue('Dnipro DTEK', q, DNIPRO_DTEK_FALLBACK_SOURCES[q], kyiv);
+      }
+    })
+  );
+  return results;
 }
 
 /* ==================== LVIV (LOE) ==================== */
@@ -485,9 +570,9 @@ async function main() {
   const kyiv = getKyivContext();
   const prev = await readExisting();
 
-  const [cekResults, dtekResults, lvivFreshMap] = await Promise.all([
+  const [cekResults, dtekFreshMap, lvivFreshMap] = await Promise.all([
     Promise.all(DNIPRO_CEK_QUEUES.map((q) => fetchDniproQueue('Dnipro CEK', q, DNIPRO_CEK_SOURCES[q], kyiv))),
-    Promise.all(DNIPRO_DTEK_QUEUES.map((q) => fetchDniproQueue('Dnipro DTEK', q, DNIPRO_DTEK_SOURCES[q], kyiv))),
+    fetchDtekQueues(DNIPRO_DTEK_QUEUES, kyiv),
     fetchLvivQueues(kyiv),
   ]);
 
@@ -498,10 +583,10 @@ async function main() {
   });
 
   const dniproDtekQueues = {};
-  DNIPRO_DTEK_QUEUES.forEach((q, idx) => {
+  for (const q of DNIPRO_DTEK_QUEUES) {
     const prevQ = prev?.regions?.dnipro_dtek?.queues?.[q];
-    dniproDtekQueues[q] = mergeQueueWithFallback(dtekResults[idx], prevQ, prev, kyiv);
-  });
+    dniproDtekQueues[q] = mergeQueueWithFallback(dtekFreshMap[q] || null, prevQ, prev, kyiv);
+  }
 
   const lvivQueues = {};
   for (const q of LVIV_QUEUES) {
