@@ -1,13 +1,14 @@
 import fs from 'node:fs/promises';
 
 const OUTPUT_FILE = 'schedule.json';
-const DNIPRO_QUEUES = ['1.1', '3.1'];
+const DNIPRO_CEK_QUEUES = ['1.1', '3.1'];
+const DNIPRO_DTEK_QUEUES = ['17.1', '18.1'];
 const LVIV_QUEUES = [
   '1.1', '1.2', '2.1', '2.2', '3.1', '3.2',
   '4.1', '4.2', '5.1', '5.2', '6.1', '6.2',
 ];
 
-const DNIPRO_SOURCES = {
+const DNIPRO_CEK_SOURCES = {
   '1.1': [
     { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_cek_g1_1.html' },
     { name: 'kustdnipro', url: 'https://kustdnipro.com/hrafik-vidkliuchen-svitla-dnipro/cek-cherha-1-1/' },
@@ -15,6 +16,15 @@ const DNIPRO_SOURCES = {
   '3.1': [
     { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_cek_g3_1.html' },
     { name: 'kustdnipro', url: 'https://kustdnipro.com/hrafik-vidkliuchen-svitla-dnipro/cek-cherha-3-1/' },
+  ],
+};
+
+const DNIPRO_DTEK_SOURCES = {
+  '17.1': [
+    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_dtek_g17_1.html' },
+  ],
+  '18.1': [
+    { name: 'dnipro-svitlo', url: 'https://dnipro-svitlo.com.ua/dnipro_dtek_g18_1.html' },
   ],
 };
 
@@ -126,7 +136,7 @@ function extractTimeRanges(text) {
   return ranges;
 }
 
-/* ==================== DNIPRO (CEC) ==================== */
+/* ==================== DNIPRO (CEC & DTEK) ==================== */
 
 function parseDniproHtml(html, kyiv) {
   const lines = htmlToLines(html);
@@ -142,7 +152,7 @@ function parseDniproHtml(html, kyiv) {
   for (const line of lines) {
     const lower = line.toLowerCase();
 
-    if (/інші черги|оберіть іншу чергу/i.test(lower) && outages.today.length > 0) {
+    if (/інші черги|оберіть іншу чергу|інші групи/i.test(lower) && outages.today.length > 0) {
       break;
     }
 
@@ -198,9 +208,9 @@ function parseDniproHtml(html, kyiv) {
   };
 }
 
-async function fetchDniproQueue(queue, kyiv) {
+async function fetchDniproQueue(label, queue, sources, kyiv) {
   const errors = [];
-  for (const src of DNIPRO_SOURCES[queue]) {
+  for (const src of sources) {
     try {
       const res = await fetch(src.url, {
         headers: FETCH_HEADERS,
@@ -215,7 +225,7 @@ async function fetchDniproQueue(queue, kyiv) {
       errors.push(`${src.name}: ${err.message}`);
     }
   }
-  console.warn(`[Dnipro ${queue}] failed: ${errors.join(' | ')}`);
+  console.warn(`[${label} ${queue}] failed: ${errors.join(' | ')}`);
   return null;
 }
 
@@ -232,7 +242,6 @@ function detectLoeDay(text, itemName, kyiv) {
     return 'tomorrow';
   }
 
-  // Якщо в заголовку є інша явна дата (наприклад, вчорашня після 00:00) — ігноруємо застарілий блок
   if (/на\s+\d{2}\.\d{2}(?:\.\d{4})?/.test(header)) {
     return null;
   }
@@ -476,15 +485,22 @@ async function main() {
   const kyiv = getKyivContext();
   const prev = await readExisting();
 
-  const [dniproResults, lvivFreshMap] = await Promise.all([
-    Promise.all(DNIPRO_QUEUES.map((q) => fetchDniproQueue(q, kyiv))),
+  const [cekResults, dtekResults, lvivFreshMap] = await Promise.all([
+    Promise.all(DNIPRO_CEK_QUEUES.map((q) => fetchDniproQueue('Dnipro CEK', q, DNIPRO_CEK_SOURCES[q], kyiv))),
+    Promise.all(DNIPRO_DTEK_QUEUES.map((q) => fetchDniproQueue('Dnipro DTEK', q, DNIPRO_DTEK_SOURCES[q], kyiv))),
     fetchLvivQueues(kyiv),
   ]);
 
-  const dniproQueues = {};
-  DNIPRO_QUEUES.forEach((q, idx) => {
+  const dniproCekQueues = {};
+  DNIPRO_CEK_QUEUES.forEach((q, idx) => {
     const prevQ = prev?.regions?.dnipro?.queues?.[q] || prev?.queues?.[q];
-    dniproQueues[q] = mergeQueueWithFallback(dniproResults[idx], prevQ, prev, kyiv);
+    dniproCekQueues[q] = mergeQueueWithFallback(cekResults[idx], prevQ, prev, kyiv);
+  });
+
+  const dniproDtekQueues = {};
+  DNIPRO_DTEK_QUEUES.forEach((q, idx) => {
+    const prevQ = prev?.regions?.dnipro_dtek?.queues?.[q];
+    dniproDtekQueues[q] = mergeQueueWithFallback(dtekResults[idx], prevQ, prev, kyiv);
   });
 
   const lvivQueues = {};
@@ -494,17 +510,18 @@ async function main() {
   }
 
   const next = {
-    version: 2,
+    version: 3,
     date: kyiv.today.iso,
     dateShort: kyiv.today.short,
     tomorrowDate: kyiv.tomorrow.iso,
     tomorrowShort: kyiv.tomorrow.short,
     updatedAt: new Date().toISOString(),
     regions: {
-      dnipro: { queues: dniproQueues },
+      dnipro: { queues: dniproCekQueues },
+      dnipro_dtek: { queues: dniproDtekQueues },
       lviv: { queues: lvivQueues },
     },
-    queues: dniproQueues,
+    queues: dniproCekQueues,
   };
 
   if (prev && comparablePayload(prev) === comparablePayload(next)) {
