@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "date": "2026-12-20",
+  "dateShort": "20.12",
+  "tomorrowDate": "2026-12-21",
+  "tomorrowShort": "21.12",
+  "updatedAt": "2026-12-20T01:49:29.826Z",
+  "queues": {
+    "1.1": {
+      "today": [
+        {
+          "start": 0,
+          "end": 420,
+          "off": true
+        },
+        {
+          "start": 420,
+          "end": 630,
+          "off": false
+        },
+        {
+          "start": 630,
+          "end": 1050,
+          "off": true
+        },
+        {
+          "start": 1050,
+          "end": 1260,
+          "off": false
+        },
+        {
+          "start": 1260,
+          "end": 1440,
+          "off": true
+        }
+      ],
+      "tomorrow": [],
+      "source": "dnipro-svitlo",
+      "sourceUpdated": "20:10",
+      "stale": false
+    },
+    "3.1": {
+      "today": [
+        {
+          "start": 0,
+          "end": 210,
+          "off": false
+        },
+        {
+          "start": 210,
+          "end": 630,
+          "off": true
+        },
+        {
+          "start": 630,
+          "end": 840,
+          "off": false
+        },
+        {
+          "start": 840,
+          "end": 1260,
+          "off": true
+        },
+        {
+          "start": 1260,
+          "end": 1440,
+          "off": false
+        }
+      ],
+      "tomorrow": [],
+      "source": "dnipro-svitlo",
+      "sourceUpdated": "20:10",
+      "stale": false
+    }
+  }
+}
