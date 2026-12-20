@@ -1,10 +1,10 @@
 {
-  "version": 2,
+  "version": 3,
   "date": "2026-12-20",
   "dateShort": "20.12",
   "tomorrowDate": "2026-12-21",
   "tomorrowShort": "21.12",
-  "updatedAt": "2026-12-20T02:01:48.872Z",
+  "updatedAt": "2026-12-20T02:24:53.437Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -73,6 +73,24 @@
           "source": "dnipro-svitlo",
           "sourceUpdated": "20:10",
           "stale": false
+        }
+      }
+    },
+    "dnipro_dtek": {
+      "queues": {
+        "17.1": {
+          "today": [],
+          "tomorrow": [],
+          "source": "unavailable",
+          "sourceUpdated": null,
+          "stale": true
+        },
+        "18.1": {
+          "today": [],
+          "tomorrow": [],
+          "source": "unavailable",
+          "sourceUpdated": null,
+          "stale": true
         }
       }
     },
