@@ -4,7 +4,7 @@
   "dateShort": "20.12",
   "tomorrowDate": "2026-12-21",
   "tomorrowShort": "21.12",
-  "updatedAt": "2026-12-20T13:47:44.578Z",
+  "updatedAt": "2026-12-20T21:35:14.074Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -17,21 +17,21 @@
             },
             {
               "start": 420,
-              "end": 630,
+              "end": 450,
               "off": false
             },
             {
-              "start": 630,
+              "start": 450,
               "end": 1050,
               "off": true
             },
             {
               "start": 1050,
-              "end": 1260,
+              "end": 1080,
               "off": false
             },
             {
-              "start": 1260,
+              "start": 1080,
               "end": 1440,
               "off": true
             }
@@ -45,28 +45,33 @@
           "today": [
             {
               "start": 0,
-              "end": 210,
+              "end": 30,
               "off": false
             },
             {
-              "start": 210,
+              "start": 30,
               "end": 630,
               "off": true
             },
             {
               "start": 630,
-              "end": 840,
+              "end": 660,
               "off": false
             },
             {
-              "start": 840,
+              "start": 660,
               "end": 1260,
               "off": true
             },
             {
               "start": 1260,
-              "end": 1440,
+              "end": 1290,
               "off": false
+            },
+            {
+              "start": 1290,
+              "end": 1440,
+              "off": true
             }
           ],
           "tomorrow": [],
@@ -106,9 +111,40 @@
               "off": true
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 60,
+              "off": true
+            },
+            {
+              "start": 60,
+              "end": 240,
+              "off": false
+            },
+            {
+              "start": 240,
+              "end": 690,
+              "off": true
+            },
+            {
+              "start": 690,
+              "end": 870,
+              "off": false
+            },
+            {
+              "start": 870,
+              "end": 1320,
+              "off": true
+            },
+            {
+              "start": 1320,
+              "end": 1440,
+              "off": false
+            }
+          ],
           "source": "yasno/dtek",
-          "sourceUpdated": "22:15",
+          "sourceUpdated": "21:30",
           "stale": false
         },
         "18.1": {
@@ -139,9 +175,35 @@
               "off": true
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 240,
+              "off": false
+            },
+            {
+              "start": 240,
+              "end": 690,
+              "off": true
+            },
+            {
+              "start": 690,
+              "end": 870,
+              "off": false
+            },
+            {
+              "start": 870,
+              "end": 1320,
+              "off": true
+            },
+            {
+              "start": 1320,
+              "end": 1440,
+              "off": false
+            }
+          ],
           "source": "yasno/dtek",
-          "sourceUpdated": "22:15",
+          "sourceUpdated": "21:30",
           "stale": false
         }
       }
@@ -317,21 +379,21 @@
         },
         {
           "start": 420,
-          "end": 630,
+          "end": 450,
           "off": false
         },
         {
-          "start": 630,
+          "start": 450,
           "end": 1050,
           "off": true
         },
         {
           "start": 1050,
-          "end": 1260,
+          "end": 1080,
           "off": false
         },
         {
-          "start": 1260,
+          "start": 1080,
           "end": 1440,
           "off": true
         }
@@ -345,28 +407,33 @@
       "today": [
         {
           "start": 0,
-          "end": 210,
+          "end": 30,
           "off": false
         },
         {
-          "start": 210,
+          "start": 30,
           "end": 630,
           "off": true
         },
         {
           "start": 630,
-          "end": 840,
+          "end": 660,
           "off": false
         },
         {
-          "start": 840,
+          "start": 660,
           "end": 1260,
           "off": true
         },
         {
           "start": 1260,
-          "end": 1440,
+          "end": 1290,
           "off": false
+        },
+        {
+          "start": 1290,
+          "end": 1440,
+          "off": true
         }
       ],
       "tomorrow": [],
