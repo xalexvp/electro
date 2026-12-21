@@ -1,42 +1,15 @@
 {
   "version": 3,
-  "date": "2026-12-21",
-  "dateShort": "21.12",
-  "tomorrowDate": "2026-12-22",
-  "tomorrowShort": "22.12",
-  "updatedAt": "2026-12-21T20:59:39.996Z",
+  "date": "2026-12-22",
+  "dateShort": "22.12",
+  "tomorrowDate": "2026-12-23",
+  "tomorrowShort": "23.12",
+  "updatedAt": "2026-12-21T22:53:09.698Z",
   "regions": {
     "dnipro": {
       "queues": {
         "1.1": {
           "today": [
-            {
-              "start": 0,
-              "end": 240,
-              "off": true
-            },
-            {
-              "start": 240,
-              "end": 450,
-              "off": false
-            },
-            {
-              "start": 450,
-              "end": 870,
-              "off": true
-            },
-            {
-              "start": 870,
-              "end": 1080,
-              "off": false
-            },
-            {
-              "start": 1080,
-              "end": 1440,
-              "off": true
-            }
-          ],
-          "tomorrow": [
             {
               "start": 0,
               "end": 60,
@@ -68,46 +41,15 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "yasno/cek",
           "sourceUpdated": "21:07",
-          "tomorrowSource": "yasno/cek",
-          "tomorrowUpdated": "21:07",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "3.1": {
           "today": [
-            {
-              "start": 0,
-              "end": 30,
-              "off": false
-            },
-            {
-              "start": 30,
-              "end": 450,
-              "off": true
-            },
-            {
-              "start": 450,
-              "end": 660,
-              "off": false
-            },
-            {
-              "start": 660,
-              "end": 1080,
-              "off": true
-            },
-            {
-              "start": 1080,
-              "end": 1290,
-              "off": false
-            },
-            {
-              "start": 1290,
-              "end": 1440,
-              "off": true
-            }
-          ],
-          "tomorrow": [
             {
               "start": 0,
               "end": 270,
@@ -134,10 +76,11 @@
               "off": true
             }
           ],
+          "tomorrow": [],
           "source": "yasno/cek",
           "sourceUpdated": "21:07",
-          "tomorrowSource": "yasno/cek",
-          "tomorrowUpdated": "21:07",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         }
       }
@@ -149,38 +92,6 @@
             {
               "start": 0,
               "end": 60,
-              "off": true
-            },
-            {
-              "start": 60,
-              "end": 240,
-              "off": false
-            },
-            {
-              "start": 240,
-              "end": 690,
-              "off": true
-            },
-            {
-              "start": 690,
-              "end": 870,
-              "off": false
-            },
-            {
-              "start": 870,
-              "end": 1320,
-              "off": true
-            },
-            {
-              "start": 1320,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
-              "end": 60,
               "off": false
             },
             {
@@ -209,43 +120,17 @@
               "off": true
             }
           ],
+          "tomorrow": [],
           "source": "yasno/dtek",
           "sourceUpdated": "21:15",
-          "tomorrowSource": "yasno/dtek",
-          "tomorrowUpdated": "21:15",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "18.1": {
           "today": [
             {
               "start": 0,
-              "end": 240,
-              "off": false
-            },
-            {
-              "start": 240,
-              "end": 690,
-              "off": true
-            },
-            {
-              "start": 690,
-              "end": 870,
-              "off": false
-            },
-            {
-              "start": 870,
-              "end": 1320,
-              "off": true
-            },
-            {
-              "start": 1320,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 60,
               "off": false
             },
@@ -275,10 +160,11 @@
               "off": true
             }
           ],
+          "tomorrow": [],
           "source": "yasno/dtek",
           "sourceUpdated": "21:15",
-          "tomorrowSource": "yasno/dtek",
-          "tomorrowUpdated": "21:15",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         }
       }
@@ -289,13 +175,6 @@
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 1020,
               "off": false
             },
@@ -310,23 +189,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "1.2": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 1020,
               "off": false
             },
@@ -341,10 +214,11 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "2.1": {
@@ -355,17 +229,11 @@
               "off": false
             }
           ],
-          "tomorrow": [
-            {
-              "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "2.2": {
@@ -376,17 +244,11 @@
               "off": false
             }
           ],
-          "tomorrow": [
-            {
-              "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "3.1": {
@@ -397,17 +259,11 @@
               "off": false
             }
           ],
-          "tomorrow": [
-            {
-              "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "3.2": {
@@ -418,30 +274,17 @@
               "off": false
             }
           ],
-          "tomorrow": [
-            {
-              "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "4.1": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 840,
               "off": false
             },
@@ -456,23 +299,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "4.2": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 840,
               "off": false
             },
@@ -487,23 +324,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "5.1": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 660,
               "off": false
             },
@@ -518,23 +349,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "5.2": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 660,
               "off": false
             },
@@ -549,23 +374,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "6.1": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 480,
               "off": false
             },
@@ -580,23 +399,17 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         },
         "6.2": {
           "today": [
             {
               "start": 0,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [
-            {
-              "start": 0,
               "end": 480,
               "off": false
             },
@@ -611,10 +424,11 @@
               "off": false
             }
           ],
+          "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "15:41",
-          "tomorrowSource": "loe.lviv.ua",
-          "tomorrowUpdated": "20:23",
+          "sourceUpdated": "20:23",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
           "stale": false
         }
       }
@@ -623,33 +437,6 @@
   "queues": {
     "1.1": {
       "today": [
-        {
-          "start": 0,
-          "end": 240,
-          "off": true
-        },
-        {
-          "start": 240,
-          "end": 450,
-          "off": false
-        },
-        {
-          "start": 450,
-          "end": 870,
-          "off": true
-        },
-        {
-          "start": 870,
-          "end": 1080,
-          "off": false
-        },
-        {
-          "start": 1080,
-          "end": 1440,
-          "off": true
-        }
-      ],
-      "tomorrow": [
         {
           "start": 0,
           "end": 60,
@@ -681,46 +468,15 @@
           "off": false
         }
       ],
+      "tomorrow": [],
       "source": "yasno/cek",
       "sourceUpdated": "21:07",
-      "tomorrowSource": "yasno/cek",
-      "tomorrowUpdated": "21:07",
+      "tomorrowSource": null,
+      "tomorrowUpdated": null,
       "stale": false
     },
     "3.1": {
       "today": [
-        {
-          "start": 0,
-          "end": 30,
-          "off": false
-        },
-        {
-          "start": 30,
-          "end": 450,
-          "off": true
-        },
-        {
-          "start": 450,
-          "end": 660,
-          "off": false
-        },
-        {
-          "start": 660,
-          "end": 1080,
-          "off": true
-        },
-        {
-          "start": 1080,
-          "end": 1290,
-          "off": false
-        },
-        {
-          "start": 1290,
-          "end": 1440,
-          "off": true
-        }
-      ],
-      "tomorrow": [
         {
           "start": 0,
           "end": 270,
@@ -747,10 +503,11 @@
           "off": true
         }
       ],
+      "tomorrow": [],
       "source": "yasno/cek",
       "sourceUpdated": "21:07",
-      "tomorrowSource": "yasno/cek",
-      "tomorrowUpdated": "21:07",
+      "tomorrowSource": null,
+      "tomorrowUpdated": null,
       "stale": false
     }
   }
