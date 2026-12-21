@@ -90,6 +90,14 @@ function formatUpdatedTime(isoStr, fallbackTime) {
   return formatKyivDate(d).time;
 }
 
+function yasnoDateToKyivIso(dateStr) {
+  if (typeof dateStr !== 'string' || !dateStr) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr.slice(0, 10);
+  return formatKyivDate(d).iso;
+}
+
 function matchesDateText(text, d) {
   const monthWord = UA_MONTHS_GEN[d.m - 1];
   const dayMonthRe = new RegExp(`(?:^|[^\\d])0?${d.d}\\s+${monthWord}(?:[^а-яіїєґ]|$)`, 'i');
@@ -161,7 +169,6 @@ function extractTimeRanges(text) {
 
 function parseYasnoSlots(dayObj) {
   if (!dayObj || typeof dayObj !== 'object') return null;
-  if (dayObj.status === 'WaitingForSchedule' || dayObj.status === 'EmergencyShutdowns') return null;
   if (dayObj.status === 'NoOutages') return [{ start: 0, end: 1440, off: false }];
   if (!Array.isArray(dayObj.slots) || dayObj.slots.length === 0) return null;
 
@@ -170,19 +177,27 @@ function parseYasnoSlots(dayObj) {
     const start = Number(s.start);
     const end = Number(s.end);
     const type = String(s.type || '').toLowerCase();
-    if (Number.isFinite(start) && Number.isFinite(end) && end > start && type !== 'notplanned') {
+    // Обробляємо і NotPlanned, і NotPlaned
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start && !type.includes('notplan')) {
       outages.push({ start, end });
     }
   }
+
+  // Якщо статус WaitingForSchedule / EmergencyShutdowns, але відключення вже заповнені — показуємо їх;
+  // якщо ж слотів відключень 0 і статус не ScheduleApplies — вважаємо, що графіка ще немає
+  if (outages.length === 0 && dayObj.status !== 'ScheduleApplies') {
+    return null;
+  }
+
   return buildFullDaySlots(outages);
 }
 
 function pickYasnoDay(groupObj, expectedIso, fallbackKey) {
   const days = [groupObj.today, groupObj.tomorrow].filter((d) => d && typeof d === 'object');
-  const byDate = days.find((d) => typeof d.date === 'string' && d.date.startsWith(expectedIso));
+  const byDate = days.find((d) => yasnoDateToKyivIso(d.date) === expectedIso);
   if (byDate) return parseYasnoSlots(byDate);
   const fb = groupObj[fallbackKey];
-  if (fb && typeof fb.date !== 'string') return parseYasnoSlots(fb);
+  if (fb && !fb.date) return parseYasnoSlots(fb);
   return null;
 }
 
@@ -195,6 +210,14 @@ async function fetchYasnoRegion(url, sourceLabel, queues, kyiv) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
+    const sample = data?.[queues[0]];
+    if (sample) {
+      console.log(
+        `[${sourceLabel} raw ${queues[0]}] today=${sample.today?.date || '?'}:${sample.today?.status || '?'}(${sample.today?.slots?.length ?? 0}) ` +
+        `tomorrow=${sample.tomorrow?.date || '?'}:${sample.tomorrow?.status || '?'}(${sample.tomorrow?.slots?.length ?? 0})`
+      );
+    }
+
     const out = {};
     for (const q of queues) {
       const g = data?.[q];
@@ -202,11 +225,14 @@ async function fetchYasnoRegion(url, sourceLabel, queues, kyiv) {
       const todaySlots = pickYasnoDay(g, kyiv.today.iso, 'today');
       const tomorrowSlots = pickYasnoDay(g, kyiv.tomorrow.iso, 'tomorrow') || [];
       if (todaySlots || tomorrowSlots.length) {
+        const upd = formatUpdatedTime(g.updatedOn, kyiv.today.time);
         out[q] = {
           today: todaySlots || [],
           tomorrow: tomorrowSlots,
           source: sourceLabel,
-          sourceUpdated: formatUpdatedTime(g.updatedOn, kyiv.today.time),
+          sourceUpdated: upd,
+          tomorrowSource: tomorrowSlots.length ? sourceLabel : null,
+          tomorrowUpdated: tomorrowSlots.length ? upd : null,
           stale: false,
         };
       }
@@ -235,19 +261,23 @@ function parseDniproHtml(html, kyiv) {
     const lower = line.toLowerCase();
 
     if (/^архів\b|архів\s*·/i.test(lower)) break;
-    if (/інші черги|оберіть іншу чергу|інші групи/i.test(lower) && outages.today.length > 0) {
+    if (/інші черги|оберіть іншу чергу|інші групи/i.test(lower) && (outages.today.length > 0 || outages.tomorrow.length > 0)) {
       break;
     }
 
-    const hasToday = lower.includes('сьогодні') || matchesDateText(line, kyiv.today);
-    const hasTomorrow = lower.includes('завтра') || matchesDateText(line, kyiv.tomorrow);
+    // Метадані на кшталт "Оновлено 21.12.2026 22:33" НЕ мають перемикати секцію "tomorrow" назад на "today"
+    const isMetaLine = /^(?:оновлен[оа]|перевірен[оа]|станом\s+на|останн[єя]|публікац)/i.test(lower);
+    if (!isMetaLine) {
+      const hasToday = lower.includes('сьогодні') || matchesDateText(line, kyiv.today);
+      const hasTomorrow = lower.includes('завтра') || matchesDateText(line, kyiv.tomorrow);
 
-    if (hasToday && !hasTomorrow) section = 'today';
-    else if (hasTomorrow && !hasToday) section = 'tomorrow';
+      if (hasToday && !hasTomorrow) section = 'today';
+      else if (hasTomorrow && !hasToday) section = 'tomorrow';
+    }
 
     const target = section === 'none' ? 'today' : section;
 
-    if (/немає підтвердженого графіка/i.test(lower)) continue;
+    if (/немає підтвердженого графіка|ще не опубліковано/i.test(lower)) continue;
 
     if (/відключень не заплановано|без відключень|графіки не застосову/i.test(lower)) {
       noOutages[target] = true;
@@ -286,27 +316,6 @@ function parseDniproHtml(html, kyiv) {
   };
 }
 
-async function fetchDniproHtmlFallback(label, queue, sources, kyiv) {
-  const errors = [];
-  for (const src of sources) {
-    try {
-      const res = await fetch(src.url, {
-        headers: FETCH_HEADERS,
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const html = await res.text();
-      const parsed = parseDniproHtml(html, kyiv);
-      if (!parsed) throw new Error('0 intervals parsed');
-      return { ...parsed, source: src.name, stale: false };
-    } catch (err) {
-      errors.push(`${src.name}: ${err.message}`);
-    }
-  }
-  console.warn(`[${label} ${queue}] fallback failed: ${errors.join(' | ')}`);
-  return null;
-}
-
 function combineDaySources(candidates, kyiv) {
   const valid = candidates.filter(Boolean);
   const todaySrc = valid.find((c) => c.today?.length > 0);
@@ -318,8 +327,40 @@ function combineDaySources(candidates, kyiv) {
     tomorrow: tomorrowSrc ? tomorrowSrc.tomorrow : [],
     source: (todaySrc || tomorrowSrc).source,
     sourceUpdated: (todaySrc || tomorrowSrc).sourceUpdated || kyiv.today.time,
+    tomorrowSource: tomorrowSrc ? (tomorrowSrc.tomorrowSource || tomorrowSrc.source) : null,
+    tomorrowUpdated: tomorrowSrc ? (tomorrowSrc.tomorrowUpdated || tomorrowSrc.sourceUpdated || kyiv.today.time) : null,
     stale: false,
   };
+}
+
+async function fetchDniproHtmlFallback(label, queue, sources, kyiv, needToday, needTomorrow) {
+  const candidates = [];
+  const errors = [];
+
+  for (const src of sources) {
+    try {
+      const res = await fetch(src.url, {
+        headers: FETCH_HEADERS,
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const html = await res.text();
+      const parsed = parseDniproHtml(html, kyiv);
+      if (!parsed) throw new Error('0 intervals parsed');
+      candidates.push({ ...parsed, source: src.name, stale: false });
+
+      const gotToday = !needToday || candidates.some((c) => c.today?.length > 0);
+      const gotTomorrow = !needTomorrow || candidates.some((c) => c.tomorrow?.length > 0);
+      if (gotToday && gotTomorrow) break;
+    } catch (err) {
+      errors.push(`${src.name}: ${err.message}`);
+    }
+  }
+
+  if (!candidates.length && errors.length) {
+    console.warn(`[${label} ${queue}] fallback failed: ${errors.join(' | ')}`);
+  }
+  return combineDaySources(candidates, kyiv);
 }
 
 async function fetchDniproOperator(url, label, queues, fallbackMap, kyiv) {
@@ -327,11 +368,13 @@ async function fetchDniproOperator(url, label, queues, fallbackMap, kyiv) {
   const results = {};
   await Promise.all(
     queues.map(async (q) => {
-      if (yasnoMap[q]?.today?.length && yasnoMap[q]?.tomorrow?.length) {
+      const hasToday = Boolean(yasnoMap[q]?.today?.length);
+      const hasTomorrow = Boolean(yasnoMap[q]?.tomorrow?.length);
+      if (hasToday && hasTomorrow) {
         results[q] = yasnoMap[q];
         return;
       }
-      const fb = await fetchDniproHtmlFallback(label, q, fallbackMap[q], kyiv);
+      const fb = await fetchDniproHtmlFallback(label, q, fallbackMap[q], kyiv, !hasToday, !hasTomorrow);
       results[q] = combineDaySources([yasnoMap[q], fb], kyiv);
     })
   );
@@ -343,7 +386,6 @@ async function fetchDniproOperator(url, label, queues, fallbackMap, kyiv) {
 function detectLoeDay(text, itemName, kyiv) {
   const header = text.slice(0, 420);
 
-  // Шукаємо цільову дату дії графіка ("відключень на DD.MM"), ігноруючи "станом на DD.MM"
   const targetMatch = header.match(
     /(?:відключень|гпв|графік[^\n]{0,25})\s+на\s+(\d{1,2}\.\d{2}(?:\.\d{4})?|\d{1,2}\s+[а-яіїєґ]+)/i
   );
@@ -453,6 +495,8 @@ async function fetchLvivFromLoeApi(kyiv) {
         tomorrow: tomorrowSlots,
         source: 'loe.lviv.ua',
         sourceUpdated: byDay.today?.sourceUpdated || byDay.tomorrow?.sourceUpdated || kyiv.today.time,
+        tomorrowSource: tomorrowSlots.length ? 'loe.lviv.ua' : null,
+        tomorrowUpdated: byDay.tomorrow?.sourceUpdated || null,
         stale: false,
       };
     }
@@ -505,12 +549,14 @@ async function fetchLvivFromFallback(kyiv) {
   for (const q of LVIV_QUEUES) {
     const todaySlots = parseSlotsFlexible(todayMap[q]);
     const tomorrowSlots = parseSlotsFlexible(tomorrowMap[q]) || [];
-    if (todaySlots) {
+    if (todaySlots || tomorrowSlots.length) {
       result[q] = {
-        today: todaySlots,
+        today: todaySlots || [],
         tomorrow: tomorrowSlots,
         source: '4s.ova.net.ua',
         sourceUpdated: kyiv.today.time,
+        tomorrowSource: tomorrowSlots.length ? '4s.ova.net.ua' : null,
+        tomorrowUpdated: tomorrowSlots.length ? kyiv.today.time : null,
         stale: false,
       };
     }
@@ -520,18 +566,30 @@ async function fetchLvivFromFallback(kyiv) {
 }
 
 async function fetchLvivQueues(kyiv) {
+  let primary = null;
+  let fallback = null;
   try {
-    const primary = await fetchLvivFromLoeApi(kyiv);
-    if (primary) return primary;
+    primary = await fetchLvivFromLoeApi(kyiv);
   } catch (err) {
     console.warn(`[Lviv LOE API] failed: ${err.message}`);
   }
-  try {
-    return await fetchLvivFromFallback(kyiv);
-  } catch (err) {
-    console.warn(`[Lviv Fallback] failed: ${err.message}`);
-    return null;
+
+  const hasLvivTomorrow = primary && Object.values(primary).some((q) => q.tomorrow?.length > 0);
+  if (!primary || !hasLvivTomorrow) {
+    try {
+      fallback = await fetchLvivFromFallback(kyiv);
+    } catch (err) {
+      console.warn(`[Lviv Fallback] failed: ${err.message}`);
+    }
   }
+
+  if (!primary && !fallback) return null;
+  const merged = {};
+  for (const q of LVIV_QUEUES) {
+    const combined = combineDaySources([primary?.[q], fallback?.[q]], kyiv);
+    if (combined) merged[q] = combined;
+  }
+  return Object.keys(merged).length ? merged : null;
 }
 
 /* ==================== MERGE & WRITE ==================== */
@@ -546,25 +604,26 @@ async function readExisting() {
 
 function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
   if (fresh && fresh.today?.length) {
-    const tomorrow =
-      fresh.tomorrow?.length > 0
-        ? fresh.tomorrow
-        : prevDoc?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length
-          ? prevQ.tomorrow
-          : [];
+    const hasFreshTomorrow = fresh.tomorrow?.length > 0;
+    const keepPrevTomorrow = !hasFreshTomorrow && prevDoc?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length > 0;
     return {
       today: fresh.today,
-      tomorrow,
+      tomorrow: hasFreshTomorrow ? fresh.tomorrow : keepPrevTomorrow ? prevQ.tomorrow : [],
       source: fresh.source,
       sourceUpdated: fresh.sourceUpdated || kyiv.today.time,
+      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : keepPrevTomorrow ? (prevQ.tomorrowSource || prevQ.source) : null,
+      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated || fresh.sourceUpdated || kyiv.today.time) : keepPrevTomorrow ? (prevQ.tomorrowUpdated || prevQ.sourceUpdated) : null,
       stale: false,
     };
   }
 
   if (prevDoc?.date === kyiv.today.iso && prevQ?.today?.length) {
+    const hasFreshTomorrow = fresh?.tomorrow?.length > 0;
     return {
       ...prevQ,
-      tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : (prevQ.tomorrow || []),
+      tomorrow: hasFreshTomorrow ? fresh.tomorrow : (prevQ.tomorrow || []),
+      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : (prevQ.tomorrowSource || null),
+      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated || kyiv.today.time) : (prevQ.tomorrowUpdated || null),
       stale: true,
     };
   }
@@ -573,8 +632,10 @@ function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
     return {
       today: prevQ.tomorrow,
       tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
-      source: prevQ.source,
-      sourceUpdated: prevQ.sourceUpdated,
+      source: prevQ.tomorrowSource || prevQ.source,
+      sourceUpdated: prevQ.tomorrowUpdated || prevQ.sourceUpdated,
+      tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
+      tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated || kyiv.today.time) : null,
       stale: true,
     };
   }
@@ -584,6 +645,8 @@ function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
     tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
     source: 'unavailable',
     sourceUpdated: null,
+    tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
+    tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated || kyiv.today.time) : null,
     stale: true,
   };
 }
@@ -609,14 +672,14 @@ async function main() {
   for (const q of DNIPRO_CEK_QUEUES) {
     const prevQ = prev?.regions?.dnipro?.queues?.[q] || prev?.queues?.[q];
     dniproCekQueues[q] = mergeQueueWithFallback(cekFreshMap[q] || null, prevQ, prev, kyiv);
-    console.log(`CEK ${q}: today=${dniproCekQueues[q].today.length} tomorrow=${dniproCekQueues[q].tomorrow.length} (${dniproCekQueues[q].source})`);
+    console.log(`CEK ${q}: today=${dniproCekQueues[q].today.length}(${dniproCekQueues[q].source}) tomorrow=${dniproCekQueues[q].tomorrow.length}(${dniproCekQueues[q].tomorrowSource || '-'})`);
   }
 
   const dniproDtekQueues = {};
   for (const q of DNIPRO_DTEK_QUEUES) {
     const prevQ = prev?.regions?.dnipro_dtek?.queues?.[q];
     dniproDtekQueues[q] = mergeQueueWithFallback(dtekFreshMap[q] || null, prevQ, prev, kyiv);
-    console.log(`DTEK ${q}: today=${dniproDtekQueues[q].today.length} tomorrow=${dniproDtekQueues[q].tomorrow.length} (${dniproDtekQueues[q].source})`);
+    console.log(`DTEK ${q}: today=${dniproDtekQueues[q].today.length}(${dniproDtekQueues[q].source}) tomorrow=${dniproDtekQueues[q].tomorrow.length}(${dniproDtekQueues[q].tomorrowSource || '-'})`);
   }
 
   const lvivQueues = {};
@@ -624,7 +687,7 @@ async function main() {
     const prevQ = prev?.regions?.lviv?.queues?.[q];
     lvivQueues[q] = mergeQueueWithFallback(lvivFreshMap?.[q] || null, prevQ, prev, kyiv);
   }
-  console.log(`Lviv 4.1: today=${lvivQueues['4.1'].today.length} tomorrow=${lvivQueues['4.1'].tomorrow.length} (${lvivQueues['4.1'].source})`);
+  console.log(`Lviv 4.1: today=${lvivQueues['4.1'].today.length}(${lvivQueues['4.1'].source}) tomorrow=${lvivQueues['4.1'].tomorrow.length}(${lvivQueues['4.1'].tomorrowSource || '-'})`);
 
   const next = {
     version: 3,
