@@ -485,7 +485,8 @@
     </div>
 
     <div class="field">
-      <span>Кеш: <b id="cacheInfo">—</b></span>
+      <span>Перевірка кешу: <b id="cacheInfo">—</b></span>
+      <span>Файл сервера: <b id="serverInfo">—</b></span>
       <div class="btn-row">
         <button class="btn" id="btnClearCache" type="button">Очистити кеш</button>
         <a class="btn" href="https://dnipro-svitlo.com.ua/dnipro_dtek.html" target="_blank" rel="noopener">ДТЕК ↗</a>
@@ -520,6 +521,7 @@
     let scheduleData = null;
     let lastRenderedHash = {};
     let lastFetchTs = 0;
+    let fetchInFlight = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -606,6 +608,16 @@
       return dniproOp === 'dtek' ? 'dnipro_dtek' : 'dnipro';
     }
 
+    function dataSignature(doc) {
+      if (!doc) return '';
+      return JSON.stringify({
+        date: doc.date,
+        tomorrowDate: doc.tomorrowDate,
+        regions: doc.regions || null,
+        queues: doc.queues || null,
+      });
+    }
+
     function resolveQueueView(regionKey, q, kyiv) {
       const targetIso = activeDay === 'today' ? kyiv.iso : kyiv.tomorrowIso;
       const manualKey = `${regionKey}_${targetIso}_${q}`;
@@ -621,13 +633,21 @@
       if (!qData) return { slots: [], source: '—', sourceUpdated: null, stale: false };
 
       let slots = [];
-      if (scheduleData.date === targetIso) slots = qData.today || [];
-      else if (scheduleData.tomorrowDate === targetIso) slots = qData.tomorrow || [];
+      let source = qData.source || 'schedule.json';
+      let sourceUpdated = qData.sourceUpdated;
+
+      if (scheduleData.date === targetIso) {
+        slots = qData.today || [];
+      } else if (scheduleData.tomorrowDate === targetIso) {
+        slots = qData.tomorrow || [];
+        if (qData.tomorrowSource) source = qData.tomorrowSource;
+        if (qData.tomorrowUpdated) sourceUpdated = qData.tomorrowUpdated;
+      }
 
       return {
         slots,
-        source: qData.source || 'schedule.json',
-        sourceUpdated: qData.sourceUpdated,
+        source,
+        sourceUpdated,
         stale: Boolean(qData.stale),
       };
     }
@@ -802,28 +822,39 @@
     }
 
     async function fetchSchedule(manual = false) {
+      if (fetchInFlight) return;
+      if (!manual && Date.now() - lastFetchTs < 3000) return;
+
+      fetchInFlight = true;
       const btn = $('btnRefresh');
       btn.classList.add('spin');
+
       try {
         const res = await fetch(`./schedule.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const fresh = await res.json();
 
-        const prevSig = scheduleData ? JSON.stringify(scheduleData.regions || scheduleData.queues) + scheduleData.date : '';
-        const nextSig = JSON.stringify(fresh.regions || fresh.queues) + fresh.date;
+        const hadPrev = Boolean(scheduleData);
+        const prevSig = dataSignature(scheduleData);
+        const nextSig = dataSignature(fresh);
+        const changed = prevSig !== nextSig;
 
-        scheduleData = fresh;
         lastFetchTs = Date.now();
+        // Завжди оновлюємо кеш (якщо дані не змінилися — оновлюється лише кеш без зміни DOM)
         store.set(CACHE_KEY, JSON.stringify({ data: fresh, savedAt: lastFetchTs }));
 
-        const changed = Boolean(prevSig) && prevSig !== nextSig;
-        render(changed);
-        if (changed) showToast('⚡ Графік оновлено');
-        else if (manual) showToast('Графік актуальний');
+        if (changed) {
+          scheduleData = fresh;
+          render(hadPrev);
+          if (hadPrev) showToast('⚡ Графік оновлено');
+        } else if (manual) {
+          showToast('Графік актуальний');
+        }
       } catch (err) {
         if (manual) showToast(navigator.onLine ? `Помилка: ${err.message}` : 'Немає мережі — показано кеш');
-        render(false);
+        if (!scheduleData) render(false);
       } finally {
+        fetchInFlight = false;
         btn.classList.remove('spin');
       }
     }
@@ -855,15 +886,17 @@
       applyTheme(store.get(THEME_KEY) || 'dark');
       syncRegionLayout();
 
+      // 1. Миттєво показуємо закешовані дані
       try {
         const cached = JSON.parse(store.get(CACHE_KEY) || 'null');
         if (cached?.data) {
           scheduleData = cached.data;
-          lastFetchTs = cached.savedAt || 0;
+          lastFetchTs = 0; // примусово запускаємо перевірку при вході
           render(false);
         }
       } catch {}
 
+      // 2. Одразу відправляємо фоновий запит для перевірки
       fetchSchedule(false);
 
       $('cityDnipro').onclick = () => {
@@ -908,14 +941,19 @@
         $('tabTomorrow').classList.add('active');
         $('tabToday').classList.remove('active');
         render(false);
+        fetchSchedule(false);
       };
       $('btnRefresh').onclick = () => fetchSchedule(true);
       $('btnTheme').onclick = () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
 
       const modal = $('settingsModal');
       $('btnSettings').onclick = () => {
-        const t = lastFetchTs ? new Date(lastFetchTs).toLocaleTimeString('uk-UA') : 'немає';
+        const t = lastFetchTs ? new Date(lastFetchTs).toLocaleTimeString('uk-UA') : 'ще не було';
+        const srv = scheduleData?.updatedAt
+          ? new Date(scheduleData.updatedAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : 'немає';
         $('cacheInfo').textContent = scheduleData ? `активний (${t})` : 'порожній';
+        $('serverInfo').textContent = srv;
         populateManualSelect();
         modal.showModal();
       };
@@ -924,6 +962,7 @@
         store.del(CACHE_KEY);
         scheduleData = null;
         lastRenderedHash = {};
+        lastFetchTs = 0;
         modal.close();
         fetchSchedule(true);
       };
@@ -955,10 +994,14 @@
         showToast('Ручні дані скинуто');
       };
 
+      // Перевірка при кожному поверненні у застосунок (без 3-хвилинної паузи)
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && Date.now() - lastFetchTs > 180000) fetchSchedule(false);
+        if (!document.hidden) fetchSchedule(false);
       });
+      window.addEventListener('pageshow', () => fetchSchedule(false));
+      window.addEventListener('focus', () => fetchSchedule(false));
       window.addEventListener('online', () => fetchSchedule(false));
+
       setInterval(() => render(false), 1000);
       setInterval(() => { if (!document.hidden) fetchSchedule(false); }, 300000);
     }
