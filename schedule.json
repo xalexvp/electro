@@ -4,7 +4,7 @@
   "dateShort": "21.12",
   "tomorrowDate": "2026-12-22",
   "tomorrowShort": "22.12",
-  "updatedAt": "2026-12-20T23:07:56.422Z",
+  "updatedAt": "2026-12-21T06:27:39.242Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -178,30 +178,20 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "1.2": {
           "today": [
             {
               "start": 0,
-              "end": 480,
-              "off": false
-            },
-            {
-              "start": 480,
-              "end": 720,
-              "off": true
-            },
-            {
-              "start": 720,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "2.1": {
@@ -214,7 +204,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "2.2": {
@@ -227,7 +217,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "3.1": {
@@ -240,7 +230,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "3.2": {
@@ -253,7 +243,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "4.1": {
@@ -276,7 +266,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "4.2": {
@@ -299,7 +289,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "5.1": {
@@ -322,7 +312,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "5.2": {
@@ -345,30 +335,20 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "6.1": {
           "today": [
             {
               "start": 0,
-              "end": 480,
-              "off": false
-            },
-            {
-              "start": 480,
-              "end": 720,
-              "off": true
-            },
-            {
-              "start": 720,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         },
         "6.2": {
@@ -391,7 +371,7 @@
           ],
           "tomorrow": [],
           "source": "loe.lviv.ua",
-          "sourceUpdated": "20:29",
+          "sourceUpdated": "07:15",
           "stale": false
         }
       }
