@@ -4,7 +4,7 @@
   "dateShort": "23.12",
   "tomorrowDate": "2026-12-24",
   "tomorrowShort": "24.12",
-  "updatedAt": "2026-12-22T22:44:07.072Z",
+  "updatedAt": "2026-12-23T09:41:49.753Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -22,11 +22,11 @@
             },
             {
               "start": 510,
-              "end": 930,
+              "end": 750,
               "off": false
             },
             {
-              "start": 930,
+              "start": 750,
               "end": 1140,
               "off": true
             },
@@ -43,7 +43,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/cek",
-          "sourceUpdated": "22:02",
+          "sourceUpdated": "09:36",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -57,11 +57,11 @@
             },
             {
               "start": 90,
-              "end": 510,
+              "end": 570,
               "off": false
             },
             {
-              "start": 510,
+              "start": 570,
               "end": 720,
               "off": true
             },
@@ -83,7 +83,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/cek",
-          "sourceUpdated": "22:02",
+          "sourceUpdated": "09:36",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -122,7 +122,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "23:00",
+          "sourceUpdated": "09:30",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -157,7 +157,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "23:00",
+          "sourceUpdated": "09:30",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -404,11 +404,11 @@
         },
         {
           "start": 510,
-          "end": 930,
+          "end": 750,
           "off": false
         },
         {
-          "start": 930,
+          "start": 750,
           "end": 1140,
           "off": true
         },
@@ -425,7 +425,7 @@
       ],
       "tomorrow": [],
       "source": "yasno/cek",
-      "sourceUpdated": "22:02",
+      "sourceUpdated": "09:36",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
@@ -439,11 +439,11 @@
         },
         {
           "start": 90,
-          "end": 510,
+          "end": 570,
           "off": false
         },
         {
-          "start": 510,
+          "start": 570,
           "end": 720,
           "off": true
         },
@@ -465,7 +465,7 @@
       ],
       "tomorrow": [],
       "source": "yasno/cek",
-      "sourceUpdated": "22:02",
+      "sourceUpdated": "09:36",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
