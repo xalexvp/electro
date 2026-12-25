@@ -4,7 +4,7 @@
   "dateShort": "25.12",
   "tomorrowDate": "2026-12-26",
   "tomorrowShort": "26.12",
-  "updatedAt": "2026-12-25T08:07:08.120Z",
+  "updatedAt": "2026-12-25T15:43:47.085Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -101,28 +101,13 @@
             },
             {
               "start": 600,
-              "end": 780,
-              "off": false
-            },
-            {
-              "start": 780,
-              "end": 1230,
-              "off": true
-            },
-            {
-              "start": 1230,
-              "end": 1410,
-              "off": false
-            },
-            {
-              "start": 1410,
               "end": 1440,
-              "off": true
+              "off": false
             }
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "09:15",
+          "sourceUpdated": "16:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -146,23 +131,18 @@
             },
             {
               "start": 780,
-              "end": 1230,
+              "end": 1020,
               "off": true
             },
             {
-              "start": 1230,
-              "end": 1410,
-              "off": false
-            },
-            {
-              "start": 1410,
+              "start": 1020,
               "end": 1440,
-              "off": true
+              "off": false
             }
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "09:15",
+          "sourceUpdated": "16:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
