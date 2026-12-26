@@ -1,10 +1,10 @@
 {
   "version": 3,
-  "date": "2026-12-25",
-  "dateShort": "25.12",
-  "tomorrowDate": "2026-12-26",
-  "tomorrowShort": "26.12",
-  "updatedAt": "2026-12-25T15:43:47.085Z",
+  "date": "2026-12-26",
+  "dateShort": "26.12",
+  "tomorrowDate": "2026-12-27",
+  "tomorrowShort": "27.12",
+  "updatedAt": "2026-12-26T00:53:15.072Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -12,38 +12,23 @@
           "today": [
             {
               "start": 0,
-              "end": 150,
-              "off": true
-            },
-            {
-              "start": 150,
-              "end": 360,
+              "end": 480,
               "off": false
             },
             {
-              "start": 360,
-              "end": 780,
+              "start": 480,
+              "end": 600,
               "off": true
             },
             {
-              "start": 780,
-              "end": 990,
-              "off": false
-            },
-            {
-              "start": 990,
-              "end": 1410,
-              "off": true
-            },
-            {
-              "start": 1410,
+              "start": 600,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
-          "source": "yasno/cek",
-          "sourceUpdated": "21:15",
+          "source": "dnipro-svitlo",
+          "sourceUpdated": "23:25",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -52,33 +37,23 @@
           "today": [
             {
               "start": 0,
-              "end": 360,
-              "off": true
-            },
-            {
-              "start": 360,
-              "end": 570,
+              "end": 600,
               "off": false
             },
             {
-              "start": 570,
-              "end": 990,
+              "start": 600,
+              "end": 810,
               "off": true
             },
             {
-              "start": 990,
-              "end": 1200,
-              "off": false
-            },
-            {
-              "start": 1200,
+              "start": 810,
               "end": 1440,
-              "off": true
+              "off": false
             }
           ],
           "tomorrow": [],
-          "source": "yasno/cek",
-          "sourceUpdated": "21:15",
+          "source": "dnipro-svitlo",
+          "sourceUpdated": "23:25",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -91,22 +66,17 @@
           "today": [
             {
               "start": 0,
-              "end": 150,
+              "end": 480,
               "off": false
             },
             {
-              "start": 150,
-              "end": 600,
-              "off": true
-            },
-            {
-              "start": 600,
+              "start": 480,
               "end": 1440,
-              "off": false
+              "off": true
             }
           ],
           "tomorrow": [],
-          "source": "yasno/dtek",
+          "source": "kustdnipro",
           "sourceUpdated": "16:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
@@ -116,32 +86,17 @@
           "today": [
             {
               "start": 0,
-              "end": 150,
+              "end": 480,
               "off": false
             },
             {
-              "start": 150,
-              "end": 510,
-              "off": true
-            },
-            {
-              "start": 510,
-              "end": 780,
-              "off": false
-            },
-            {
-              "start": 780,
-              "end": 1020,
-              "off": true
-            },
-            {
-              "start": 1020,
+              "start": 480,
               "end": 1440,
-              "off": false
+              "off": true
             }
           ],
           "tomorrow": [],
-          "source": "yasno/dtek",
+          "source": "kustdnipro",
           "sourceUpdated": "16:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
@@ -267,38 +222,23 @@
       "today": [
         {
           "start": 0,
-          "end": 150,
-          "off": true
-        },
-        {
-          "start": 150,
-          "end": 360,
+          "end": 480,
           "off": false
         },
         {
-          "start": 360,
-          "end": 780,
+          "start": 480,
+          "end": 600,
           "off": true
         },
         {
-          "start": 780,
-          "end": 990,
-          "off": false
-        },
-        {
-          "start": 990,
-          "end": 1410,
-          "off": true
-        },
-        {
-          "start": 1410,
+          "start": 600,
           "end": 1440,
           "off": false
         }
       ],
       "tomorrow": [],
-      "source": "yasno/cek",
-      "sourceUpdated": "21:15",
+      "source": "dnipro-svitlo",
+      "sourceUpdated": "23:25",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
@@ -307,33 +247,23 @@
       "today": [
         {
           "start": 0,
-          "end": 360,
-          "off": true
-        },
-        {
-          "start": 360,
-          "end": 570,
+          "end": 600,
           "off": false
         },
         {
-          "start": 570,
-          "end": 990,
+          "start": 600,
+          "end": 810,
           "off": true
         },
         {
-          "start": 990,
-          "end": 1200,
-          "off": false
-        },
-        {
-          "start": 1200,
+          "start": 810,
           "end": 1440,
-          "off": true
+          "off": false
         }
       ],
       "tomorrow": [],
-      "source": "yasno/cek",
-      "sourceUpdated": "21:15",
+      "source": "dnipro-svitlo",
+      "sourceUpdated": "23:25",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
