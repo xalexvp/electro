@@ -4,7 +4,7 @@
   "dateShort": "27.12",
   "tomorrowDate": "2026-12-28",
   "tomorrowShort": "28.12",
-  "updatedAt": "2026-12-27T08:10:51.867Z",
+  "updatedAt": "2026-12-27T19:56:05.238Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -16,11 +16,27 @@
               "off": false
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 660,
+              "off": false
+            },
+            {
+              "start": 660,
+              "end": 870,
+              "off": true
+            },
+            {
+              "start": 870,
+              "end": 1440,
+              "off": false
+            }
+          ],
           "source": "yasno/cek",
-          "sourceUpdated": "08:01",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "sourceUpdated": "21:01",
+          "tomorrowSource": "yasno/cek",
+          "tomorrowUpdated": "21:01",
           "stale": false
         },
         "3.1": {
@@ -41,11 +57,37 @@
               "off": false
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 360,
+              "off": false
+            },
+            {
+              "start": 360,
+              "end": 450,
+              "off": true
+            },
+            {
+              "start": 450,
+              "end": 870,
+              "off": false
+            },
+            {
+              "start": 870,
+              "end": 1080,
+              "off": true
+            },
+            {
+              "start": 1080,
+              "end": 1440,
+              "off": false
+            }
+          ],
           "source": "yasno/cek",
-          "sourceUpdated": "08:01",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "sourceUpdated": "21:01",
+          "tomorrowSource": "yasno/cek",
+          "tomorrowUpdated": "21:01",
           "stale": false
         }
       }
@@ -70,11 +112,22 @@
               "off": false
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 360,
+              "off": false
+            },
+            {
+              "start": 360,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "source": "yasno/dtek",
           "sourceUpdated": "00:30",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "tomorrowSource": "kustdnipro",
+          "tomorrowUpdated": "00:30",
           "stale": false
         },
         "18.1": {
@@ -95,11 +148,22 @@
               "off": false
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 360,
+              "off": false
+            },
+            {
+              "start": 360,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "source": "yasno/dtek",
           "sourceUpdated": "00:30",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "tomorrowSource": "kustdnipro",
+          "tomorrowUpdated": "00:30",
           "stale": false
         }
       }
@@ -226,11 +290,27 @@
           "off": false
         }
       ],
-      "tomorrow": [],
+      "tomorrow": [
+        {
+          "start": 0,
+          "end": 660,
+          "off": false
+        },
+        {
+          "start": 660,
+          "end": 870,
+          "off": true
+        },
+        {
+          "start": 870,
+          "end": 1440,
+          "off": false
+        }
+      ],
       "source": "yasno/cek",
-      "sourceUpdated": "08:01",
-      "tomorrowSource": null,
-      "tomorrowUpdated": null,
+      "sourceUpdated": "21:01",
+      "tomorrowSource": "yasno/cek",
+      "tomorrowUpdated": "21:01",
       "stale": false
     },
     "3.1": {
@@ -251,11 +331,37 @@
           "off": false
         }
       ],
-      "tomorrow": [],
+      "tomorrow": [
+        {
+          "start": 0,
+          "end": 360,
+          "off": false
+        },
+        {
+          "start": 360,
+          "end": 450,
+          "off": true
+        },
+        {
+          "start": 450,
+          "end": 870,
+          "off": false
+        },
+        {
+          "start": 870,
+          "end": 1080,
+          "off": true
+        },
+        {
+          "start": 1080,
+          "end": 1440,
+          "off": false
+        }
+      ],
       "source": "yasno/cek",
-      "sourceUpdated": "08:01",
-      "tomorrowSource": null,
-      "tomorrowUpdated": null,
+      "sourceUpdated": "21:01",
+      "tomorrowSource": "yasno/cek",
+      "tomorrowUpdated": "21:01",
       "stale": false
     }
   }
