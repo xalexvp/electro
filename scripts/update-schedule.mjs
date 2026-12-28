@@ -558,4 +558,183 @@ async function fetchLvivFromFallback(kyiv) {
   const result = {};
   for (const q of LVIV_QUEUES) {
     const todaySlots = parseSlotsFlexible(todayMap[q]);
-    const 
+    const tomorrowSlots = parseSlotsFlexible(tomorrowMap[q]) || [];
+    if (todaySlots || tomorrowSlots.length) {
+      result[q] = {
+        today: todaySlots || [],
+        tomorrow: tomorrowSlots,
+        source: '4s.ova.net.ua',
+        sourceUpdated: upd,
+        tomorrowSource: tomorrowSlots.length ? '4s.ova.net.ua' : null,
+        tomorrowUpdated: tomorrowSlots.length ? upd : null,
+        stale: false,
+      };
+    }
+  }
+  if (!Object.keys(result).length) {
+    throw new Error(`unrecognized fallback schema (keys: ${Object.keys(data || {}).join(',')})`);
+  }
+  return result;
+}
+
+async function fetchLvivQueues(kyiv) {
+  let primary = null;
+  let fallback = null;
+  try {
+    primary = await fetchLvivFromLoeApi(kyiv);
+  } catch (err) {
+    console.warn(`[Lviv LOE API] failed: ${err.message}`);
+  }
+
+  if (!primary?.hasExplicitToday || !primary?.hasExplicitTomorrow) {
+    try {
+      fallback = await fetchLvivFromFallback(kyiv);
+    } catch (err) {
+      console.warn(`[Lviv Fallback] failed: ${err.message}`);
+    }
+  }
+
+  const merged = {};
+  for (const q of LVIV_QUEUES) {
+    let combined = combineDaySources([primary?.map?.[q], fallback?.[q]], kyiv);
+    if ((!combined || !combined.today?.length) && primary?.hasMenu) {
+      combined = {
+        today: [{ start: 0, end: 1440, off: false }],
+        tomorrow: combined?.tomorrow || [],
+        source: 'loe.lviv.ua (без ГПВ)',
+        sourceUpdated: null,
+        tomorrowSource: combined?.tomorrowSource || null,
+        tomorrowUpdated: combined?.tomorrowUpdated || null,
+        stale: false,
+      };
+    }
+    if (combined) merged[q] = combined;
+  }
+  return Object.keys(merged).length ? merged : null;
+}
+
+/* ==================== MERGE & WRITE ==================== */
+
+async function readExisting() {
+  try {
+    return JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
+  if (fresh && fresh.today?.length) {
+    const hasFreshTomorrow = fresh.tomorrow?.length > 0;
+    const keepPrevTomorrow = !hasFreshTomorrow && prevDoc?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length > 0;
+    return {
+      today: fresh.today,
+      tomorrow: hasFreshTomorrow ? fresh.tomorrow : keepPrevTomorrow ? prevQ.tomorrow : [],
+      source: fresh.source,
+      sourceUpdated: fresh.sourceUpdated ?? null,
+      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : keepPrevTomorrow ? (prevQ.tomorrowSource || prevQ.source) : null,
+      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated ?? fresh.sourceUpdated ?? null) : keepPrevTomorrow ? (prevQ.tomorrowUpdated ?? prevQ.sourceUpdated ?? null) : null,
+      stale: false,
+    };
+  }
+
+  if (prevDoc?.date === kyiv.today.iso && prevQ?.today?.length) {
+    const hasFreshTomorrow = fresh?.tomorrow?.length > 0;
+    return {
+      ...prevQ,
+      tomorrow: hasFreshTomorrow ? fresh.tomorrow : (prevQ.tomorrow || []),
+      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : (prevQ.tomorrowSource || null),
+      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated ?? null) : (prevQ.tomorrowUpdated ?? null),
+      stale: true,
+    };
+  }
+
+  if (prevDoc?.tomorrowDate === kyiv.today.iso && prevQ?.tomorrow?.length) {
+    return {
+      today: prevQ.tomorrow,
+      tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
+      source: prevQ.tomorrowSource || prevQ.source,
+      sourceUpdated: prevQ.tomorrowUpdated ?? prevQ.sourceUpdated ?? null,
+      tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
+      tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated ?? null) : null,
+      stale: true,
+    };
+  }
+
+  return {
+    today: [],
+    tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
+    source: 'unavailable',
+    sourceUpdated: null,
+    tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
+    tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated ?? null) : null,
+    stale: true,
+  };
+}
+
+function comparablePayload(doc) {
+  if (!doc) return '';
+  const copy = structuredClone(doc);
+  delete copy.updatedAt;
+  return JSON.stringify(copy);
+}
+
+async function main() {
+  const kyiv = getKyivContext();
+  const prev = await readExisting();
+
+  const [cekFreshMap, dtekFreshMap, lvivFreshMap] = await Promise.all([
+    fetchDniproOperator(DNIPRO_CEK_YASNO_URL, 'yasno/cek', DNIPRO_CEK_QUEUES, DNIPRO_CEK_FALLBACK_SOURCES, kyiv),
+    fetchDniproOperator(DNIPRO_DTEK_YASNO_URL, 'yasno/dtek', DNIPRO_DTEK_QUEUES, DNIPRO_DTEK_FALLBACK_SOURCES, kyiv),
+    fetchLvivQueues(kyiv),
+  ]);
+
+  const dniproCekQueues = {};
+  for (const q of DNIPRO_CEK_QUEUES) {
+    const prevQ = prev?.regions?.dnipro?.queues?.[q] || prev?.queues?.[q];
+    dniproCekQueues[q] = mergeQueueWithFallback(cekFreshMap[q] || null, prevQ, prev, kyiv);
+    console.log(`CEK ${q}: today=${dniproCekQueues[q].today.length}(${dniproCekQueues[q].source}) tomorrow=${dniproCekQueues[q].tomorrow.length}(${dniproCekQueues[q].tomorrowSource || '-'})`);
+  }
+
+  const dniproDtekQueues = {};
+  for (const q of DNIPRO_DTEK_QUEUES) {
+    const prevQ = prev?.regions?.dnipro_dtek?.queues?.[q];
+    dniproDtekQueues[q] = mergeQueueWithFallback(dtekFreshMap[q] || null, prevQ, prev, kyiv);
+    console.log(`DTEK ${q}: today=${dniproDtekQueues[q].today.length}(${dniproDtekQueues[q].source}) tomorrow=${dniproDtekQueues[q].tomorrow.length}(${dniproDtekQueues[q].tomorrowSource || '-'})`);
+  }
+
+  const lvivQueues = {};
+  for (const q of LVIV_QUEUES) {
+    const prevQ = prev?.regions?.lviv?.queues?.[q];
+    lvivQueues[q] = mergeQueueWithFallback(lvivFreshMap?.[q] || null, prevQ, prev, kyiv);
+  }
+  console.log(`Lviv 4.1: today=${lvivQueues['4.1'].today.length}(${lvivQueues['4.1'].source}) tomorrow=${lvivQueues['4.1'].tomorrow.length}(${lvivQueues['4.1'].tomorrowSource || '-'})`);
+
+  const next = {
+    version: 3,
+    date: kyiv.today.iso,
+    dateShort: kyiv.today.short,
+    tomorrowDate: kyiv.tomorrow.iso,
+    tomorrowShort: kyiv.tomorrow.short,
+    updatedAt: new Date().toISOString(),
+    regions: {
+      dnipro: { queues: dniproCekQueues },
+      dnipro_dtek: { queues: dniproDtekQueues },
+      lviv: { queues: lvivQueues },
+    },
+    queues: dniproCekQueues,
+  };
+
+  if (prev && comparablePayload(prev) === comparablePayload(next)) {
+    console.log('No schedule changes detected. Skipping write.');
+    return;
+  }
+
+  await fs.writeFile(OUTPUT_FILE, JSON.stringify(next, null, 2) + '\n', 'utf8');
+  console.log(`Updated ${OUTPUT_FILE} for ${kyiv.today.iso}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
