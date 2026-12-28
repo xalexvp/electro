@@ -177,14 +177,11 @@ function parseYasnoSlots(dayObj) {
     const start = Number(s.start);
     const end = Number(s.end);
     const type = String(s.type || '').toLowerCase();
-    // Обробляємо і NotPlanned, і NotPlaned
     if (Number.isFinite(start) && Number.isFinite(end) && end > start && !type.includes('notplan')) {
       outages.push({ start, end });
     }
   }
 
-  // Якщо статус WaitingForSchedule / EmergencyShutdowns, але відключення вже заповнені — показуємо їх;
-  // якщо ж слотів відключень 0 і статус не ScheduleApplies — вважаємо, що графіка ще немає
   if (outages.length === 0 && dayObj.status !== 'ScheduleApplies') {
     return null;
   }
@@ -265,7 +262,6 @@ function parseDniproHtml(html, kyiv) {
       break;
     }
 
-    // Метадані на кшталт "Оновлено 21.12.2026 22:33" НЕ мають перемикати секцію "tomorrow" назад на "today"
     const isMetaLine = /^(?:оновлен[оа]|перевірен[оа]|станом\s+на|останн[єя]|публікац)/i.test(lower);
     if (!isMetaLine) {
       const hasToday = lower.includes('сьогодні') || matchesDateText(line, kyiv.today);
@@ -326,9 +322,9 @@ function combineDaySources(candidates, kyiv) {
     today: todaySrc ? todaySrc.today : [],
     tomorrow: tomorrowSrc ? tomorrowSrc.tomorrow : [],
     source: (todaySrc || tomorrowSrc).source,
-    sourceUpdated: (todaySrc || tomorrowSrc).sourceUpdated || kyiv.today.time,
+    sourceUpdated: (todaySrc || tomorrowSrc).sourceUpdated ?? null,
     tomorrowSource: tomorrowSrc ? (tomorrowSrc.tomorrowSource || tomorrowSrc.source) : null,
-    tomorrowUpdated: tomorrowSrc ? (tomorrowSrc.tomorrowUpdated || tomorrowSrc.sourceUpdated || kyiv.today.time) : null,
+    tomorrowUpdated: tomorrowSrc ? (tomorrowSrc.tomorrowUpdated || tomorrowSrc.sourceUpdated || null) : null,
     stale: false,
   };
 }
@@ -383,11 +379,14 @@ async function fetchDniproOperator(url, label, queues, fallbackMap, kyiv) {
 
 /* ==================== LVIV (LOE API) ==================== */
 
+const LOE_NO_OUTAGE_RE =
+  /(?:графік[а-яіїєґ]*|гпв)[^\n]{0,55}(?:не\s+застосову|скасован|немає|не\s+ді[єють]|відсутн|не\s+ввод)|відключень[^\n]{0,30}(?:не\s+заплановано|немає|відсутні)|без\s+відключень/i;
+
 function detectLoeDay(text, itemName, kyiv) {
   const header = text.slice(0, 420);
 
   const targetMatch = header.match(
-    /(?:відключень|гпв|графік[^\n]{0,25})\s+на\s+(\d{1,2}\.\d{2}(?:\.\d{4})?|\d{1,2}\s+[а-яіїєґ]+)/i
+    /(?:відключень|гпв|графік[а-яіїєґ]*[^\n]{0,25})\s+на\s+(\d{1,2}\.\d{2}(?:\.\d{4})?|\d{1,2}\s+[а-яіїєґ]+)/i
   );
   if (targetMatch) {
     const dt = targetMatch[1];
@@ -434,7 +433,7 @@ function parseLoeHtmlBlock(html) {
         parsedQueues[q] = [{ start: 0, end: 1440, off: false }];
       }
     }
-  } else if (/графік[иі]?[^\n]{0,40}(?:не застосову|скасовано)|відключень не заплановано|без відключень/i.test(fullText)) {
+  } else if (LOE_NO_OUTAGE_RE.test(fullText)) {
     for (const q of LVIV_QUEUES) {
       parsedQueues[q] = [{ start: 0, end: 1440, off: false }];
     }
@@ -449,7 +448,7 @@ function collectMenuItems(node, out = []) {
     node.forEach((n) => collectMenuItems(n, out));
     return out;
   }
-  if (typeof node.rawHtml === 'string' || typeof node.rawMobileHtml === 'string') {
+  if ('rawHtml' in node || 'rawMobileHtml' in node) {
     out.push(node);
   }
   for (const key of ['hydra:member', 'member', 'menuItems', 'items', 'data']) {
@@ -468,10 +467,14 @@ async function fetchLvivFromLoeApi(kyiv) {
 
   const items = collectMenuItems(data);
   const byDay = { today: null, tomorrow: null };
+  const debugItems = [];
 
   for (const item of items) {
-    for (const html of [item.rawHtml, item.rawMobileHtml]) {
-      if (!html) continue;
+    const htmls = [item.rawHtml, item.rawMobileHtml].filter((h) => typeof h === 'string' && h.trim());
+    const preview = htmls.length ? htmlToLines(htmls[0]).join(' ').slice(0, 90) : '(empty)';
+    debugItems.push(`${item.name || item.slug || '?'}: ${preview}`);
+
+    for (const html of htmls) {
       const linesText = htmlToLines(html).join('\n');
       const day = detectLoeDay(linesText, item.name || item.slug, kyiv);
       if (!day || byDay[day]) continue;
@@ -483,25 +486,31 @@ async function fetchLvivFromLoeApi(kyiv) {
     }
   }
 
-  if (!byDay.today && !byDay.tomorrow) throw new Error('no LOE schedule blocks parsed');
+  console.log(`[Lviv LOE raw] items=${items.length} | ${debugItems.slice(0, 4).join(' || ')}`);
 
-  const result = {};
+  const map = {};
   for (const q of LVIV_QUEUES) {
     const todaySlots = byDay.today?.queues?.[q] || null;
     const tomorrowSlots = byDay.tomorrow?.queues?.[q] || [];
     if (todaySlots || tomorrowSlots.length) {
-      result[q] = {
+      map[q] = {
         today: todaySlots || [],
         tomorrow: tomorrowSlots,
         source: 'loe.lviv.ua',
-        sourceUpdated: byDay.today?.sourceUpdated || byDay.tomorrow?.sourceUpdated || kyiv.today.time,
+        sourceUpdated: byDay.today?.sourceUpdated || byDay.tomorrow?.sourceUpdated || null,
         tomorrowSource: tomorrowSlots.length ? 'loe.lviv.ua' : null,
         tomorrowUpdated: byDay.tomorrow?.sourceUpdated || null,
         stale: false,
       };
     }
   }
-  return Object.keys(result).length ? result : null;
+
+  return {
+    map,
+    hasMenu: items.length > 0,
+    hasExplicitToday: Boolean(byDay.today),
+    hasExplicitTomorrow: Boolean(byDay.tomorrow),
+  };
 }
 
 function parseSlotsFlexible(val) {
@@ -509,7 +518,7 @@ function parseSlotsFlexible(val) {
   if (typeof val === 'string') {
     const ranges = extractTimeRanges(val);
     if (ranges.length) return buildFullDaySlots(ranges);
-    if (/є світло|електроенергія є|без відключ/i.test(val)) return [{ start: 0, end: 1440, off: false }];
+    if (/є світло|електроенергія є|без відключ|відключень нем/i.test(val)) return [{ start: 0, end: 1440, off: false }];
     return null;
   }
   if (Array.isArray(val)) {
@@ -544,176 +553,9 @@ async function fetchLvivFromFallback(kyiv) {
 
   const todayMap = data?.today?.groups || data?.today?.queues || data?.today || data?.groups || data?.schedules?.today || {};
   const tomorrowMap = data?.tomorrow?.groups || data?.tomorrow?.queues || data?.tomorrow || data?.schedules?.tomorrow || {};
+  const upd = formatUpdatedTime(data?.updatedAt || data?.updated, null);
 
   const result = {};
   for (const q of LVIV_QUEUES) {
     const todaySlots = parseSlotsFlexible(todayMap[q]);
-    const tomorrowSlots = parseSlotsFlexible(tomorrowMap[q]) || [];
-    if (todaySlots || tomorrowSlots.length) {
-      result[q] = {
-        today: todaySlots || [],
-        tomorrow: tomorrowSlots,
-        source: '4s.ova.net.ua',
-        sourceUpdated: kyiv.today.time,
-        tomorrowSource: tomorrowSlots.length ? '4s.ova.net.ua' : null,
-        tomorrowUpdated: tomorrowSlots.length ? kyiv.today.time : null,
-        stale: false,
-      };
-    }
-  }
-  if (!Object.keys(result).length) throw new Error('unrecognized fallback schema');
-  return result;
-}
-
-async function fetchLvivQueues(kyiv) {
-  let primary = null;
-  let fallback = null;
-  try {
-    primary = await fetchLvivFromLoeApi(kyiv);
-  } catch (err) {
-    console.warn(`[Lviv LOE API] failed: ${err.message}`);
-  }
-
-  const hasLvivTomorrow = primary && Object.values(primary).some((q) => q.tomorrow?.length > 0);
-  if (!primary || !hasLvivTomorrow) {
-    try {
-      fallback = await fetchLvivFromFallback(kyiv);
-    } catch (err) {
-      console.warn(`[Lviv Fallback] failed: ${err.message}`);
-    }
-  }
-
-  if (!primary && !fallback) return null;
-  const merged = {};
-  for (const q of LVIV_QUEUES) {
-    const combined = combineDaySources([primary?.[q], fallback?.[q]], kyiv);
-    if (combined) merged[q] = combined;
-  }
-  return Object.keys(merged).length ? merged : null;
-}
-
-/* ==================== MERGE & WRITE ==================== */
-
-async function readExisting() {
-  try {
-    return JSON.parse(await fs.readFile(OUTPUT_FILE, 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-function mergeQueueWithFallback(fresh, prevQ, prevDoc, kyiv) {
-  if (fresh && fresh.today?.length) {
-    const hasFreshTomorrow = fresh.tomorrow?.length > 0;
-    const keepPrevTomorrow = !hasFreshTomorrow && prevDoc?.tomorrowDate === kyiv.tomorrow.iso && prevQ?.tomorrow?.length > 0;
-    return {
-      today: fresh.today,
-      tomorrow: hasFreshTomorrow ? fresh.tomorrow : keepPrevTomorrow ? prevQ.tomorrow : [],
-      source: fresh.source,
-      sourceUpdated: fresh.sourceUpdated || kyiv.today.time,
-      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : keepPrevTomorrow ? (prevQ.tomorrowSource || prevQ.source) : null,
-      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated || fresh.sourceUpdated || kyiv.today.time) : keepPrevTomorrow ? (prevQ.tomorrowUpdated || prevQ.sourceUpdated) : null,
-      stale: false,
-    };
-  }
-
-  if (prevDoc?.date === kyiv.today.iso && prevQ?.today?.length) {
-    const hasFreshTomorrow = fresh?.tomorrow?.length > 0;
-    return {
-      ...prevQ,
-      tomorrow: hasFreshTomorrow ? fresh.tomorrow : (prevQ.tomorrow || []),
-      tomorrowSource: hasFreshTomorrow ? (fresh.tomorrowSource || fresh.source) : (prevQ.tomorrowSource || null),
-      tomorrowUpdated: hasFreshTomorrow ? (fresh.tomorrowUpdated || kyiv.today.time) : (prevQ.tomorrowUpdated || null),
-      stale: true,
-    };
-  }
-
-  if (prevDoc?.tomorrowDate === kyiv.today.iso && prevQ?.tomorrow?.length) {
-    return {
-      today: prevQ.tomorrow,
-      tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
-      source: prevQ.tomorrowSource || prevQ.source,
-      sourceUpdated: prevQ.tomorrowUpdated || prevQ.sourceUpdated,
-      tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
-      tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated || kyiv.today.time) : null,
-      stale: true,
-    };
-  }
-
-  return {
-    today: [],
-    tomorrow: fresh?.tomorrow?.length ? fresh.tomorrow : [],
-    source: 'unavailable',
-    sourceUpdated: null,
-    tomorrowSource: fresh?.tomorrow?.length ? (fresh.tomorrowSource || fresh.source) : null,
-    tomorrowUpdated: fresh?.tomorrow?.length ? (fresh.tomorrowUpdated || kyiv.today.time) : null,
-    stale: true,
-  };
-}
-
-function comparablePayload(doc) {
-  if (!doc) return '';
-  const copy = structuredClone(doc);
-  delete copy.updatedAt;
-  return JSON.stringify(copy);
-}
-
-async function main() {
-  const kyiv = getKyivContext();
-  const prev = await readExisting();
-
-  const [cekFreshMap, dtekFreshMap, lvivFreshMap] = await Promise.all([
-    fetchDniproOperator(DNIPRO_CEK_YASNO_URL, 'yasno/cek', DNIPRO_CEK_QUEUES, DNIPRO_CEK_FALLBACK_SOURCES, kyiv),
-    fetchDniproOperator(DNIPRO_DTEK_YASNO_URL, 'yasno/dtek', DNIPRO_DTEK_QUEUES, DNIPRO_DTEK_FALLBACK_SOURCES, kyiv),
-    fetchLvivQueues(kyiv),
-  ]);
-
-  const dniproCekQueues = {};
-  for (const q of DNIPRO_CEK_QUEUES) {
-    const prevQ = prev?.regions?.dnipro?.queues?.[q] || prev?.queues?.[q];
-    dniproCekQueues[q] = mergeQueueWithFallback(cekFreshMap[q] || null, prevQ, prev, kyiv);
-    console.log(`CEK ${q}: today=${dniproCekQueues[q].today.length}(${dniproCekQueues[q].source}) tomorrow=${dniproCekQueues[q].tomorrow.length}(${dniproCekQueues[q].tomorrowSource || '-'})`);
-  }
-
-  const dniproDtekQueues = {};
-  for (const q of DNIPRO_DTEK_QUEUES) {
-    const prevQ = prev?.regions?.dnipro_dtek?.queues?.[q];
-    dniproDtekQueues[q] = mergeQueueWithFallback(dtekFreshMap[q] || null, prevQ, prev, kyiv);
-    console.log(`DTEK ${q}: today=${dniproDtekQueues[q].today.length}(${dniproDtekQueues[q].source}) tomorrow=${dniproDtekQueues[q].tomorrow.length}(${dniproDtekQueues[q].tomorrowSource || '-'})`);
-  }
-
-  const lvivQueues = {};
-  for (const q of LVIV_QUEUES) {
-    const prevQ = prev?.regions?.lviv?.queues?.[q];
-    lvivQueues[q] = mergeQueueWithFallback(lvivFreshMap?.[q] || null, prevQ, prev, kyiv);
-  }
-  console.log(`Lviv 4.1: today=${lvivQueues['4.1'].today.length}(${lvivQueues['4.1'].source}) tomorrow=${lvivQueues['4.1'].tomorrow.length}(${lvivQueues['4.1'].tomorrowSource || '-'})`);
-
-  const next = {
-    version: 3,
-    date: kyiv.today.iso,
-    dateShort: kyiv.today.short,
-    tomorrowDate: kyiv.tomorrow.iso,
-    tomorrowShort: kyiv.tomorrow.short,
-    updatedAt: new Date().toISOString(),
-    regions: {
-      dnipro: { queues: dniproCekQueues },
-      dnipro_dtek: { queues: dniproDtekQueues },
-      lviv: { queues: lvivQueues },
-    },
-    queues: dniproCekQueues,
-  };
-
-  if (prev && comparablePayload(prev) === comparablePayload(next)) {
-    console.log('No schedule changes detected. Skipping write.');
-    return;
-  }
-
-  await fs.writeFile(OUTPUT_FILE, JSON.stringify(next, null, 2) + '\n', 'utf8');
-  console.log(`Updated ${OUTPUT_FILE} for ${kyiv.today.iso}`);
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+    const 
