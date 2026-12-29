@@ -4,7 +4,7 @@
   "dateShort": "29.12",
   "tomorrowDate": "2026-12-30",
   "tomorrowShort": "30.12",
-  "updatedAt": "2026-12-28T22:26:07.859Z",
+  "updatedAt": "2026-12-29T12:55:26.569Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -12,16 +12,6 @@
           "today": [
             {
               "start": 0,
-              "end": 480,
-              "off": false
-            },
-            {
-              "start": 480,
-              "end": 690,
-              "off": true
-            },
-            {
-              "start": 690,
               "end": 1110,
               "off": false
             },
@@ -38,7 +28,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/cek",
-          "sourceUpdated": "21:46",
+          "sourceUpdated": "07:43",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -63,7 +53,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/cek",
-          "sourceUpdated": "21:46",
+          "sourceUpdated": "07:43",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -87,7 +77,7 @@
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "22:15",
+          "sourceUpdated": "13:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -101,18 +91,18 @@
             },
             {
               "start": 690,
-              "end": 930,
+              "end": 750,
               "off": true
             },
             {
-              "start": 930,
+              "start": 750,
               "end": 1440,
               "off": false
             }
           ],
           "tomorrow": [],
           "source": "yasno/dtek",
-          "sourceUpdated": "22:15",
+          "sourceUpdated": "13:45",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -309,16 +299,6 @@
       "today": [
         {
           "start": 0,
-          "end": 480,
-          "off": false
-        },
-        {
-          "start": 480,
-          "end": 690,
-          "off": true
-        },
-        {
-          "start": 690,
           "end": 1110,
           "off": false
         },
@@ -335,7 +315,7 @@
       ],
       "tomorrow": [],
       "source": "yasno/cek",
-      "sourceUpdated": "21:46",
+      "sourceUpdated": "07:43",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
@@ -360,7 +340,7 @@
       ],
       "tomorrow": [],
       "source": "yasno/cek",
-      "sourceUpdated": "21:46",
+      "sourceUpdated": "07:43",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
