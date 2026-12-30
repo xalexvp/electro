@@ -4,7 +4,7 @@
   "dateShort": "30.12",
   "tomorrowDate": "2026-12-31",
   "tomorrowShort": "31.12",
-  "updatedAt": "2026-12-30T08:40:20.836Z",
+  "updatedAt": "2026-12-30T16:33:53.969Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -12,16 +12,31 @@
           "today": [
             {
               "start": 0,
-              "end": 360,
+              "end": 720,
               "off": false
             },
             {
-              "start": 360,
-              "end": 510,
+              "start": 720,
+              "end": 1140,
               "off": true
             },
             {
-              "start": 510,
+              "start": 1140,
+              "end": 1440,
+              "off": false
+            }
+          ],
+          "tomorrow": [],
+          "source": "dnipro-svitlo",
+          "sourceUpdated": "12:03",
+          "tomorrowSource": null,
+          "tomorrowUpdated": null,
+          "stale": false
+        },
+        "3.1": {
+          "today": [
+            {
+              "start": 0,
               "end": 930,
               "off": false
             },
@@ -38,42 +53,7 @@
           ],
           "tomorrow": [],
           "source": "dnipro-svitlo",
-          "sourceUpdated": "21:46",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
-          "stale": false
-        },
-        "3.1": {
-          "today": [
-            {
-              "start": 0,
-              "end": 510,
-              "off": false
-            },
-            {
-              "start": 510,
-              "end": 720,
-              "off": true
-            },
-            {
-              "start": 720,
-              "end": 1140,
-              "off": false
-            },
-            {
-              "start": 1140,
-              "end": 1350,
-              "off": true
-            },
-            {
-              "start": 1350,
-              "end": 1440,
-              "off": false
-            }
-          ],
-          "tomorrow": [],
-          "source": "dnipro-svitlo",
-          "sourceUpdated": "21:46",
+          "sourceUpdated": "12:03",
           "tomorrowSource": null,
           "tomorrowUpdated": null,
           "stale": false
@@ -86,13 +66,18 @@
           "today": [
             {
               "start": 0,
-              "end": 360,
+              "end": 720,
               "off": false
             },
             {
-              "start": 360,
-              "end": 1440,
+              "start": 720,
+              "end": 1140,
               "off": true
+            },
+            {
+              "start": 1140,
+              "end": 1440,
+              "off": false
             }
           ],
           "tomorrow": [],
@@ -106,13 +91,18 @@
           "today": [
             {
               "start": 0,
-              "end": 360,
+              "end": 720,
               "off": false
             },
             {
-              "start": 360,
-              "end": 1440,
+              "start": 720,
+              "end": 1140,
               "off": true
+            },
+            {
+              "start": 1140,
+              "end": 1440,
+              "off": false
             }
           ],
           "tomorrow": [],
@@ -314,16 +304,31 @@
       "today": [
         {
           "start": 0,
-          "end": 360,
+          "end": 720,
           "off": false
         },
         {
-          "start": 360,
-          "end": 510,
+          "start": 720,
+          "end": 1140,
           "off": true
         },
         {
-          "start": 510,
+          "start": 1140,
+          "end": 1440,
+          "off": false
+        }
+      ],
+      "tomorrow": [],
+      "source": "dnipro-svitlo",
+      "sourceUpdated": "12:03",
+      "tomorrowSource": null,
+      "tomorrowUpdated": null,
+      "stale": false
+    },
+    "3.1": {
+      "today": [
+        {
+          "start": 0,
           "end": 930,
           "off": false
         },
@@ -340,42 +345,7 @@
       ],
       "tomorrow": [],
       "source": "dnipro-svitlo",
-      "sourceUpdated": "21:46",
-      "tomorrowSource": null,
-      "tomorrowUpdated": null,
-      "stale": false
-    },
-    "3.1": {
-      "today": [
-        {
-          "start": 0,
-          "end": 510,
-          "off": false
-        },
-        {
-          "start": 510,
-          "end": 720,
-          "off": true
-        },
-        {
-          "start": 720,
-          "end": 1140,
-          "off": false
-        },
-        {
-          "start": 1140,
-          "end": 1350,
-          "off": true
-        },
-        {
-          "start": 1350,
-          "end": 1440,
-          "off": false
-        }
-      ],
-      "tomorrow": [],
-      "source": "dnipro-svitlo",
-      "sourceUpdated": "21:46",
+      "sourceUpdated": "12:03",
       "tomorrowSource": null,
       "tomorrowUpdated": null,
       "stale": false
