@@ -4,7 +4,7 @@
   "dateShort": "31.12",
   "tomorrowDate": "2027-01-01",
   "tomorrowShort": "01.01",
-  "updatedAt": "2026-12-31T02:58:45.983Z",
+  "updatedAt": "2026-12-31T10:28:53.323Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -112,7 +112,7 @@
           "source": "yasno/cek",
           "sourceUpdated": "23:53",
           "tomorrowSource": "kustdnipro",
-          "tomorrowUpdated": "02:45",
+          "tomorrowUpdated": "09:30",
           "stale": false
         }
       }
@@ -133,21 +133,21 @@
             },
             {
               "start": 330,
-              "end": 780,
+              "end": 570,
               "off": true
             },
             {
-              "start": 780,
+              "start": 570,
               "end": 960,
               "off": false
             },
             {
               "start": 960,
-              "end": 1410,
+              "end": 1200,
               "off": true
             },
             {
-              "start": 1410,
+              "start": 1200,
               "end": 1440,
               "off": false
             }
@@ -160,9 +160,9 @@
             }
           ],
           "source": "yasno/dtek",
-          "sourceUpdated": "02:45",
+          "sourceUpdated": "09:30",
           "tomorrowSource": "dnipro-svitlo",
-          "tomorrowUpdated": "02:45",
+          "tomorrowUpdated": "09:30",
           "stale": false
         },
         "18.1": {
@@ -179,21 +179,11 @@
             },
             {
               "start": 330,
-              "end": 780,
+              "end": 570,
               "off": true
             },
             {
-              "start": 780,
-              "end": 960,
-              "off": false
-            },
-            {
-              "start": 960,
-              "end": 1410,
-              "off": true
-            },
-            {
-              "start": 1410,
+              "start": 570,
               "end": 1440,
               "off": false
             }
@@ -206,9 +196,9 @@
             }
           ],
           "source": "yasno/dtek",
-          "sourceUpdated": "02:45",
+          "sourceUpdated": "09:30",
           "tomorrowSource": "dnipro-svitlo",
-          "tomorrowUpdated": "02:45",
+          "tomorrowUpdated": "09:30",
           "stale": false
         }
       }
@@ -503,7 +493,7 @@
       "source": "yasno/cek",
       "sourceUpdated": "23:53",
       "tomorrowSource": "kustdnipro",
-      "tomorrowUpdated": "02:45",
+      "tomorrowUpdated": "09:30",
       "stale": false
     }
   }
