@@ -4,7 +4,7 @@
   "dateShort": "01.01",
   "tomorrowDate": "2027-01-02",
   "tomorrowShort": "02.01",
-  "updatedAt": "2026-12-31T23:35:58.859Z",
+  "updatedAt": "2027-01-01T04:03:10.767Z",
   "regions": {
     "dnipro": {
       "queues": {
@@ -36,11 +36,17 @@
               "off": false
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "source": "yasno/cek",
           "sourceUpdated": "20:05",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "tomorrowSource": "kustdnipro",
+          "tomorrowUpdated": "20:00",
           "stale": false
         },
         "3.1": {
@@ -71,11 +77,17 @@
               "off": true
             }
           ],
-          "tomorrow": [],
+          "tomorrow": [
+            {
+              "start": 0,
+              "end": 1440,
+              "off": true
+            }
+          ],
           "source": "yasno/cek",
           "sourceUpdated": "20:05",
-          "tomorrowSource": null,
-          "tomorrowUpdated": null,
+          "tomorrowSource": "kustdnipro",
+          "tomorrowUpdated": "20:00",
           "stale": false
         }
       }
@@ -360,11 +372,17 @@
           "off": false
         }
       ],
-      "tomorrow": [],
+      "tomorrow": [
+        {
+          "start": 0,
+          "end": 1440,
+          "off": true
+        }
+      ],
       "source": "yasno/cek",
       "sourceUpdated": "20:05",
-      "tomorrowSource": null,
-      "tomorrowUpdated": null,
+      "tomorrowSource": "kustdnipro",
+      "tomorrowUpdated": "20:00",
       "stale": false
     },
     "3.1": {
@@ -395,11 +413,17 @@
           "off": true
         }
       ],
-      "tomorrow": [],
+      "tomorrow": [
+        {
+          "start": 0,
+          "end": 1440,
+          "off": true
+        }
+      ],
       "source": "yasno/cek",
       "sourceUpdated": "20:05",
-      "tomorrowSource": null,
-      "tomorrowUpdated": null,
+      "tomorrowSource": "kustdnipro",
+      "tomorrowUpdated": "20:00",
       "stale": false
     }
   }
